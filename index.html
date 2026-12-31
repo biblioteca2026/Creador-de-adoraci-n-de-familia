@@ -134,7 +134,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="actions"><button type="button" id="recommendVideos">Actualizar sugerencias para este tema</button></div>
 <div id="videoRecommendations" class="hint" aria-live="polite">Las sugerencias se actualizarán al elegir un tema.</div>
 
-<p class="muted">Añade solo recursos oficiales que hayas comprobado y que realmente se relacionen con el tema.</p>
+<p class="muted">Para que el video aparezca en Blogger, pulsa «Usar este video» en una sugerencia o copia manualmente su título y su URL en los campos siguientes. Abrir el video en JW.ORG no lo selecciona automáticamente.</p>
+<div id="videoSelectionStatus" class="hint" aria-live="polite">Todavía no hay un video incorporado a la publicación.</div>
 <div class="refgrid">
 <div><label for="videoTitle">Título del video</label><input id="videoTitle" placeholder="Título exacto del video"></div>
 <div><label for="videoUrl">Enlace oficial del video</label><input id="videoUrl" placeholder="https://www.jw.org/es/..."></div>
@@ -214,7 +215,7 @@ $('openWolResearch').addEventListener('click',()=>{const u=safeUrl($('wolResearc
 $('openVideoSearch').addEventListener('click',()=>{const u=safeUrl($('videoSearchUrl').value);if(!u){alert('Introduce una URL válida de JW.ORG.');return;}try{if(!['jw.org','www.jw.org'].includes(new URL(u).hostname)){alert('La URL debe pertenecer a JW.ORG.');return;}}catch(e){alert('Introduce una URL válida de JW.ORG.');return;}window.open(u,'_blank','noopener');});
 
 function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','articleJwUrl','articleWolUrl','wolResearchUrl','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','part4','time4','texts4','body4','part5','time5','texts5','body5','conclusion','videoSearchUrl','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
-function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});if(d.wolResearchUrl)$('wolResearchUrl').dataset.userEdited='1';if(d.videoSearchUrl)$('videoSearchUrl').dataset.userEdited='1';$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()}
+function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});if(d.wolResearchUrl)$('wolResearchUrl').dataset.userEdited='1';if(d.videoSearchUrl)$('videoSearchUrl').dataset.userEdited='1';$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks();updateVideoSelectionStatus()}
 function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
 $('saveDraft').onclick=saveDraft;
 $('loadDraft').onclick=()=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(!list.length)return alert('No hay borradores guardados.');setData(list[0].data);alert('Se recuperó el último borrador.')}
@@ -285,7 +286,8 @@ function generate(){
  if(articleJw)refs+=`<li><a href="${articleJw}" target="_blank" rel="noopener">Artículo consultado en JW.ORG</a></li>`;
  if(articleWol)refs+=`<li><a href="${articleWol}" target="_blank" rel="noopener">Artículo consultado en WOL</a></li>`;
  if(d.extraRefs)refs+=paragraphs(d.extraRefs);
- const video=d.videoTitle||vid?`<section><h2>Video para analizar</h2><p><b>${esc(d.videoTitle||'Video seleccionado')}</b></p>${vid?`<p><a href="${vid}" target="_blank" rel="noopener">Ver video en JW.ORG</a></p>`:''}${paragraphs(d.videoQuestions)}</section>`:'';
+ const hasVideo=Boolean((d.videoTitle||'').trim()||vid||(d.videoQuestions||'').trim());
+ const video=hasVideo?`<section class="af-video"><h2>Video para analizar</h2>${d.videoTitle?`<p><b>${esc(d.videoTitle)}</b></p>`:'<p><b>Video seleccionado</b></p>'}${vid?`<p><a href="${vid}" target="_blank" rel="noopener">▶ Ver el video seleccionado en JW.ORG</a></p>`:`<p class="af-video-warning">Falta agregar el enlace oficial del video.</p>`}${paragraphs(d.videoQuestions)}</section>`:'';
  latestHTML=`<style>
 .af-post{font:16px/1.7 Arial,sans-serif;color:#263746;max-width:900px;margin:0 auto}
 .af-post h1{font-size:2em;line-height:1.2;color:#12334b;margin:12px 0}
@@ -293,7 +295,7 @@ function generate(){
 .af-post h2 small{font-size:.72em;color:#687c8d;font-weight:normal}
 .af-post .af-meta{color:#647789;font-size:.9em;border-bottom:1px solid #dce5eb;padding-bottom:12px}
 .af-post .af-objective,.af-post .af-bible{background:#f0f6f9;border-left:4px solid #24658a;padding:12px 15px;margin:14px 0;border-radius:5px}
-.af-post li{margin:7px 0}.af-post a{color:#155d89}
+.af-post li{margin:7px 0}.af-post a{color:#155d89}\n.af-post .af-video-warning{background:#fff5e5;border-left:4px solid #d9ad55;padding:10px}
 </style>
 <article class="af-post">
 <div class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</div>
@@ -421,12 +423,21 @@ function renderVideoRecommendations(){
  if(!list.length){box.innerHTML='<b>No hay videos preseleccionados para este tema.</b><p>Usa la búsqueda en JW.ORG y comprueba que el contenido del video corresponda realmente al tema antes de añadirlo.</p>';return;}
  box.innerHTML='<b>Videos oficiales sugeridos para: '+esc(topic)+'</b><p class="muted">Selecciona un video para completar automáticamente el título, enlace y preguntas.</p>'+list.map((v,i)=>'<div style="background:#fff;border:1px solid #dce5eb;border-radius:8px;padding:12px;margin:10px 0"><b>'+esc(v.title)+'</b> <span class="tag">'+esc(v.duration)+'</span><p>'+esc(v.reason)+'</p><p><a href="'+v.url+'" target="_blank" rel="noopener">Abrir página oficial</a></p><p><b>Preguntas:</b><br>'+esc(v.questions).replace(/\n/g,'<br>')+'</p><button type="button" onclick="chooseOfficialVideo('+i+')">Usar este video</button></div>').join('');
 }
+function updateVideoSelectionStatus(){
+ const title=$('videoTitle').value.trim(),url=safeUrl($('videoUrl').value),questions=$('videoQuestions').value.trim();
+ const box=$('videoSelectionStatus');if(!box)return;
+ if(title&&url){box.innerHTML='<b>Video listo para incluir:</b> '+esc(title)+'<br>El título y el enlace se incorporarán a la publicación HTML.';}
+ else if(title||url||questions){box.innerHTML='<b>Selección incompleta.</b> Completa el título y el enlace oficial para que el video aparezca correctamente en Blogger.';}
+ else{box.textContent='Todavía no hay un video incorporado a la publicación.';}
+}
 window.chooseOfficialVideo=function(i){
  const v=(officialVideoSuggestions[selectedTopic()]||[])[i];if(!v)return;
  $('videoTitle').value=v.title;$('videoUrl').value=v.url;$('videoQuestions').value=v.questions;
  $('videoSearchHint').textContent='Video seleccionado: '+v.title+' ('+v.duration+'). Revisa la página oficial antes de publicar.';
+ updateVideoSelectionStatus();
  $('videoTitle').scrollIntoView({behavior:'smooth',block:'center'});
 };
+['videoTitle','videoUrl','videoQuestions'].forEach(id=>$(id).addEventListener('input',updateVideoSelectionStatus));
 
 $('recommendVideos').addEventListener('click',renderVideoRecommendations);
 
@@ -508,6 +519,7 @@ $('restoreThemes').addEventListener('click',()=>{
  $('themeAdminStatus').textContent='Se restauró la lista inicial.';
 });
 loadFamilyThemes();
+updateVideoSelectionStatus();
 
 $('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();renderVideoRecommendations();
 </script>
