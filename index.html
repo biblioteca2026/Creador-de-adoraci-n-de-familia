@@ -186,22 +186,31 @@ function pubId(){return 'AF-'+(idDate()?idDate().split('-').join('-'):'AAAA-MM-D
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s){try{let u=new URL(s);return ['https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function updateLinks(){
+ const topicEl=$('topic'), customEl=$('customTopic');
  const t=selectedTopic(),q=encodeURIComponent(t);
- $('jwSearch').href='https://www.jw.org/es/search/?q='+q;
+ const jwSearch=$('jwSearch'),wolSearch=$('wolSearch');
+ const wolInput=$('wolResearchUrl'),videoSearch=$('videoSearchUrl');
+ const jwVideoSearch=$('jwVideoSearch'),videoHint=$('videoSearchHint'),idPreview=$('idPreview');
+ if(jwSearch) jwSearch.href='https://www.jw.org/es/search/?q='+q;
  const wolAuto='https://wol.jw.org/es/wol/s/r4/lp-s?q='+q;
- $('wolSearch').href=wolAuto;
- if(!$('wolResearchUrl').dataset.userEdited||!$('wolResearchUrl').value)$('wolResearchUrl').value=wolAuto;
+ if(wolSearch) wolSearch.href=wolAuto;
+ if(wolInput&&(!wolInput.dataset.userEdited||!wolInput.value)) wolInput.value=wolAuto;
  const videoAuto='https://www.jw.org/es/b%C3%BAsquedas/?q='+q+'&s=60';
- $('jwVideoSearch').href=videoAuto;
- if(!$('videoSearchUrl').dataset.userEdited||!$('videoSearchUrl').value){$('videoSearchUrl').value=videoAuto;}
- $('videoSearchHint').textContent='Búsqueda preparada automáticamente para: '+t+'. El enlace aplica el filtro Videos de JW.ORG.';
- $('idPreview').textContent='Identificador: '+pubId();
+ if(jwVideoSearch) jwVideoSearch.href=videoAuto;
+ if(videoSearch&&(!videoSearch.dataset.userEdited||!videoSearch.value)) videoSearch.value=videoAuto;
+ if(videoHint) videoHint.textContent='Búsqueda preparada automáticamente para: '+t+'. El enlace aplica el filtro Videos de JW.ORG.';
+ if(idPreview) idPreview.textContent='Identificador: '+pubId();
 }
-$('topic').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks();renderVideoRecommendations();});
-$('customTopic').addEventListener('input',()=>{updateLinks();renderVideoRecommendations();});
-$('date').addEventListener('change',updateLinks);
-$('videoSearchUrl').addEventListener('input',()=>{$('videoSearchUrl').dataset.userEdited='1';});
-$('wolResearchUrl').addEventListener('input',()=>{$('wolResearchUrl').dataset.userEdited='1';});
+const topicEl=$('topic');
+if(topicEl) topicEl.addEventListener('change',()=>{const customWrap=$('customWrap');if(customWrap)customWrap.classList.toggle('hidden',topicEl.value!=='custom');updateLinks();if(typeof renderVideoRecommendations==='function')renderVideoRecommendations();});
+const customTopicEl=$('customTopic');
+if(customTopicEl) customTopicEl.addEventListener('input',()=>{updateLinks();if(typeof renderVideoRecommendations==='function')renderVideoRecommendations();});
+const dateEl=$('date');
+if(dateEl) dateEl.addEventListener('change',updateLinks);
+const videoSearchInput=$('videoSearchUrl');
+if(videoSearchInput) videoSearchInput.addEventListener('input',()=>{videoSearchInput.dataset.userEdited='1';});
+const wolResearchInput=$('wolResearchUrl');
+if(wolResearchInput) wolResearchInput.addEventListener('input',()=>{wolResearchInput.dataset.userEdited='1';});
 function buildSavedHTML(x){
  const d=x.data||{},val=k=>esc(d[k]||'');
  const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
