@@ -158,7 +158,18 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 </section>
 
 <section class="panel" id="adminTemas">
-<h2>6. Administrar temas</h2>
+<h2>6. Administrar temas e imágenes semanales</h2>
+<div class="hint"><b>Imágenes semanales de Blogger:</b> pega una URL directa de cada imagen. La aplicación utilizará automáticamente la imagen de la semana que corresponda a la fecha de la adoración.</div>
+<div id="weeklyImagesAdmin">
+<div class="row"><div><label for="weeklyImage1">Imagen · Semana 1 (días 1–7)</label><input id="weeklyImage1" type="url" placeholder="https://blogger.googleusercontent.com/..."></div><div><label for="weeklyImage2">Imagen · Semana 2 (días 8–14)</label><input id="weeklyImage2" type="url" placeholder="https://blogger.googleusercontent.com/..."></div></div>
+<div class="row"><div><label for="weeklyImage3">Imagen · Semana 3 (días 15–21)</label><input id="weeklyImage3" type="url" placeholder="https://blogger.googleusercontent.com/..."></div><div><label for="weeklyImage4">Imagen · Semana 4 (días 22–28)</label><input id="weeklyImage4" type="url" placeholder="https://blogger.googleusercontent.com/..."></div></div>
+<label for="weeklyImage5">Imagen · Semana 5 (días 29–31)</label><input id="weeklyImage5" type="url" placeholder="https://blogger.googleusercontent.com/...">
+<div class="actions"><button type="button" id="saveWeeklyImages">Guardar imágenes semanales</button><button type="button" class="alt" id="clearWeeklyImages">Limpiar direcciones</button></div>
+<p class="muted" id="weeklyImagesStatus" aria-live="polite">Las direcciones se guardan en este navegador y se pueden cambiar cuando quieras.</p>
+<div id="weeklyImagePreviews" class="refgrid"></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h2>Administrar temas</h2>
 <p>Agrega, modifica, elimina y ordena los temas disponibles en el selector de la sección 1. La lista se guarda en este navegador.</p>
 <div class="row">
 <div><label for="newTheme">Nombre del tema</label><input id="newTheme" placeholder="Ej.: Cómo cultivar la paciencia"></div>
@@ -241,7 +252,25 @@ const videoSearchInput=$('videoSearchUrl');
 if(videoSearchInput) videoSearchInput.addEventListener('input',()=>{videoSearchInput.dataset.userEdited='1';});
 const wolResearchInput=$('wolResearchUrl');
 if(wolResearchInput) wolResearchInput.addEventListener('input',()=>{wolResearchInput.dataset.userEdited='1';});
+const WEEKLY_IMAGES_KEY='af_weekly_images_v1';
+function readWeeklyImages(){try{const x=JSON.parse(localStorage.getItem(WEEKLY_IMAGES_KEY)||'{}');return x&&typeof x==='object'?x:{};}catch(e){return {};}}
+function renderWeeklyImages(){
+ const saved=readWeeklyImages();
+ for(let n=1;n<=5;n++){const input=$('weeklyImage'+n);if(input&&document.activeElement!==input)input.value=saved[n]||'';}
+ const box=$('weeklyImagePreviews');if(!box)return;
+ box.innerHTML=Array.from({length:5},(_,i)=>{const n=i+1,url=safeUrl(saved[n]);return url?`<div class="hint"><b>Semana ${n}</b><img src="${esc(url)}" alt="Vista previa semana ${n}" loading="lazy" style="display:block;width:100%;max-height:150px;object-fit:contain;margin-top:8px;border-radius:6px"></div>`:''}).filter(Boolean).join('')||'<p class="muted">Todavía no hay imágenes guardadas.</p>';
+}
+function saveWeeklyImages(){
+ const data={};for(let n=1;n<=5;n++){const raw=String($('weeklyImage'+n)?.value||'').trim();if(raw&&!safeUrl(raw)){alert('La dirección de la imagen de la Semana '+n+' no es una URL HTTPS válida.');return;}if(raw)data[n]=safeUrl(raw);}
+ try{localStorage.setItem(WEEKLY_IMAGES_KEY,JSON.stringify(data));$('weeklyImagesStatus').textContent='Imágenes semanales guardadas correctamente.';renderWeeklyImages();}catch(e){alert('No se pudieron guardar las direcciones.');}
+}
+$('saveWeeklyImages')?.addEventListener('click',saveWeeklyImages);
+$('clearWeeklyImages')?.addEventListener('click',()=>{if(!confirm('¿Borrar las cinco direcciones de imágenes semanales?'))return;localStorage.removeItem(WEEKLY_IMAGES_KEY);for(let n=1;n<=5;n++)$('weeklyImage'+n).value='';$('weeklyImagesStatus').textContent='Se limpiaron las direcciones guardadas.';renderWeeklyImages();});
+for(let n=1;n<=5;n++)$('weeklyImage'+n)?.addEventListener('input',renderWeeklyImages);
+renderWeeklyImages();
+function weeklyImageFor(data){const match=String(data.weekIdentifier||'').match(/Semana\s*(\d+)/i);const week=match?Number(match[1]):(data.date?Math.ceil(Number(data.date.slice(-2))/7):0);return safeUrl(readWeeklyImages()[week]||'');}
 function buildSavedHTML(x){
+ if(x&&typeof x.html==='string'&&x.html.trim())return x.html;
  const d=x.data||{},val=k=>esc(d[k]||'');
  const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
  return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(x.topic)}</title><style>body{font:16px/1.6 Arial;max-width:850px;margin:35px auto;padding:0 20px;color:#263746}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:5px}</style><body><p>${esc(x.id)} · ${esc(x.date||'')}</p><h1>${esc(x.topic)}</h1><p><b>Objetivo:</b> ${val('objective')}</p>${sections}<h2>Conclusión</h2><p>${val('conclusion')}</p><h2>Video</h2><p>${val('videoTitle')}</p><p>${val('videoUrl')}</p><h2>Referencias</h2><p>${val('pub1')} ${val('puburl1')}</p><p>${val('pub2')} ${val('puburl2')}</p><p>${val('extraRefs')}</p><p>${val('researchNotes')}</p></body></html>`;
@@ -369,6 +398,7 @@ ${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul
 ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.researchNotes)}</section>`:''}
 <p class="af-meta">Adoración en familia · ${esc(d.blogtitle)}</p>
 <p class="af-meta">${esc(pubId())} · ${esc(d.weekIdentifier)} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</p>
+${weeklyImageFor(d)?`<figure class="af-week-image" style="margin:18px 0 0;text-align:center"><img src="${esc(weeklyImageFor(d))}" alt="Imagen de la ${esc((String(d.weekIdentifier||'').match(/Semana\s*\d+/i)||['semana'])[0])}" style="display:block;width:100%;height:auto;max-width:900px;margin:0 auto;border-radius:8px"><figcaption style="font-size:.85em;color:#647789;margin-top:6px">${esc(d.weekIdentifier)}</figcaption></figure>`:''}
 </article>`;
  $('output').value=latestHTML;$('preview').innerHTML=latestHTML;
 }
