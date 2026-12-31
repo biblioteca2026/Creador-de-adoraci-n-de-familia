@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicador — Adoración en Familia</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div>
+        <h1>Adoración en Familia → Blogger</h1>
+        <p class="muted">Genera HTML con <code>#af-inicio</code>, previsualiza y publica vía Blogger API v3.</p>
+      </div>
+      <button id="btn-auth" type="button">Conectar Google</button>
+    </header>
+
+    <section class="card config-grid">
+      <label>
+        Client ID (OAuth 2.0)
+        <input id="client-id" type="text" placeholder="xxxx.apps.googleusercontent.com" />
+      </label>
+      <label>
+        Blog ID de Blogger
+        <input id="blog-id" type="text" placeholder="Ej. 1234567890123456789" />
+      </label>
+      <label>
+        Etiquetas (separadas por coma)
+        <input id="labels" type="text" value="Adoración en familia, Espiritualidad" />
+      </label>
+      <label class="checkbox-row">
+        <input id="is-draft" type="checkbox" checked />
+        Guardar como borrador primero
+      </label>
+    </section>
+
+    <section class="grid-2">
+      <form id="editor-form" class="card">
+        <h2>Contenido de la sesión</h2>
+        <label>
+          Título de la entrada
+          <input id="title" type="text" required value="Cómo fortalecer nuestra espiritualidad en tiempos exigentes" />
+        </label>
+        <label>
+          Duración sugerida
+          <input id="duration" type="text" value="45–60 minutos" />
+        </label>
+        <label>
+          Textos bíblicos (uno por línea)
+          <textarea id="verses" rows="4">Efesios 4:23, 24 — Renovación de la mente
+1 Corintios 2:14–16 — Discernimiento espiritual
+Mateo 6:22, 23, 33 — Ojo sencillo y Reino</textarea>
+        </label>
+        <label>
+          Preguntas de análisis (una por línea)
+          <textarea id="questions" rows="4">¿Qué cambios pequeños notamos al estudiar en familia?
+¿En qué situaciones nos cuesta más razonar como Jesús?
+¿Qué meta realista elegimos para esta semana?</textarea>
+        </label>
+        <label>
+          Referencias (WOL / jw.org) y videos
+          <textarea id="resources" rows="3">WOL: Sigamos progresando en sentido espiritual (https://wol.jw.org/es/wol/d/r4/lp-s/2018287)
+Video: La adoración en familia (https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/)</textarea>
+        </label>
+
+        <div class="actions">
+          <button type="submit">Publicar en Blogger</button>
+          <button id="btn-copy" type="button" class="secondary">Copiar HTML</button>
+          <button id="btn-save" type="button" class="secondary">Guardar borrador local</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </form>
+
+      <section class="card">
+        <h2>Vista previa</h2>
+        <div id="preview" class="preview"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="app.js"></script>
+</body>
+</html>
