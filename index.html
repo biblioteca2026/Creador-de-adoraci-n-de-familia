@@ -1,263 +1,184 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adoración en familia | Cómo fortalecer nuestra espiritualidad</title>
-<meta name="description" content="Programa familiar de 45 a 60 minutos con textos bíblicos, preguntas, actividades y videos oficiales para fortalecer la espiritualidad.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adoración en Familia | Preparador semanal</title>
+<meta name="description" content="Prepara adoraciones en familia con investigación en JW.ORG y WOL y genera HTML para Blogger.">
 <style>
-:root{--navy:#12324a;--blue:#246487;--gold:#d7ad58;--ink:#263746;--muted:#647789;--bg:#f3f6f8;--line:#dce5eb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 Arial,Helvetica,sans-serif}
-a{color:#155d89;text-underline-offset:3px}.hero{background:linear-gradient(135deg,#102c43,#246487);color:white;padding:52px 18px;text-align:center}
-.hero .tag{letter-spacing:.16em;text-transform:uppercase;color:#f3d99e;font-size:.78rem;font-weight:bold}
-.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.13;max-width:850px;margin:13px auto}
-.hero p{max-width:760px;margin:10px auto;color:#e6eff5;font-size:1.08rem}
-.chips{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:20px}.chip{border:1px solid #ffffff66;border-radius:30px;padding:5px 12px;font-size:.88rem}
-.wrap{max-width:960px;margin:28px auto;padding:0 15px 50px}.toolbar{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-bottom:16px}
-button{border:0;border-radius:8px;padding:11px 15px;background:var(--navy);color:#fff;font-weight:bold;cursor:pointer}button.alt{background:#e2eaf0;color:var(--navy)}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,29px);margin:17px 0;box-shadow:0 5px 20px #17384b0b}
-h2{color:var(--navy);font-size:1.48rem;line-height:1.25;margin:0 0 12px}h3{color:var(--blue);font-size:1.12rem;margin:20px 0 7px}
-.lead{font-size:1.08rem;color:#43596b}.time{font-size:.86rem;color:var(--muted);font-weight:normal}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}.slot{background:#f4f8fa;border-left:4px solid var(--gold);padding:11px 13px;border-radius:7px}.slot b{display:block;color:var(--navy)}
-.bible{background:#f1f6f9;border-left:4px solid var(--blue);padding:13px 15px;border-radius:7px;margin:12px 0}
-.questions{padding-left:22px}.questions li{margin:7px 0}.prompt{font-weight:bold;color:var(--navy)}
-.activity{border:1px dashed #aebfcb;border-radius:9px;padding:13px 15px;margin:12px 0;background:#fcfdfe}
-.video{border:1px solid var(--line);border-radius:10px;padding:15px;margin:12px 0}.video h3{margin:0 0 5px}
-.small{font-size:.9rem;color:var(--muted)}.source-list li{margin:8px 0}
-.plan label{display:flex;gap:9px;margin:10px 0;align-items:flex-start}.plan input{margin-top:7px;accent-color:var(--blue)}
-.write{border:1px dashed #9eafbd;padding:11px;border-radius:7px;margin:8px 0;color:#526779}
-footer{text-align:center;color:var(--muted);font-size:.88rem;padding:18px}
-@media print{body{background:white}.hero{padding:24px}.toolbar{display:none}.card{box-shadow:none;break-inside:avoid}.wrap{margin:0;max-width:100%}}
+:root{--navy:#12334b;--blue:#24658a;--gold:#d9ad55;--ink:#263746;--muted:#647789;--line:#dce5eb;--bg:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Arial,sans-serif}
+header{background:linear-gradient(125deg,#102b41,#28688c);color:white;padding:30px 18px;text-align:center}
+header h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:5px 0}header p{margin:5px auto;max-width:720px;color:#e1edf4}
+.shell{max-width:1120px;margin:22px auto;padding:0 14px 45px}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px}
+nav,.panel{background:#fff;border:1px solid var(--line);border-radius:12px}
+nav{padding:13px;height:max-content;position:sticky;top:12px}nav a{display:block;padding:9px 10px;margin:3px 0;border-radius:7px;text-decoration:none;color:var(--navy);font-weight:bold}nav a:hover{background:#eef4f7}
+.panel{padding:clamp(16px,2.5vw,25px);margin-bottom:15px}.panel h2{margin:0 0 12px;color:var(--navy);font-size:1.35rem}.panel h3{margin:17px 0 7px;color:var(--blue);font-size:1.03rem}
+label{display:block;font-weight:bold;margin:9px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #b9c8d2;border-radius:7px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:84px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button,.linkbtn{display:inline-block;border:0;border-radius:7px;padding:10px 14px;background:var(--navy);color:white;font-weight:bold;text-decoration:none;cursor:pointer;margin:4px 4px 4px 0}
+button.alt,.linkbtn.alt{background:#e6edf2;color:var(--navy)}button.gold{background:#b17b1f}.muted{font-size:.88rem;color:var(--muted)}.hint{background:#f0f6f9;border-left:4px solid var(--blue);padding:11px 13px;border-radius:6px;margin:12px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.tag{display:inline-block;background:#e9f1f5;color:#28536e;padding:3px 9px;border-radius:20px;font-size:.8rem}
+#output{min-height:250px;font-family:Consolas,monospace;font-size:13px}.preview{border:1px solid var(--line);border-radius:9px;padding:18px;background:white;max-height:560px;overflow:auto}
+.refgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
+@media(max-width:780px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto;gap:4px}nav a{white-space:nowrap}.row,.three,.refgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="hero">
- <div class="tag">Adoración en familia</div>
- <h1>Cómo fortalecer nuestra espiritualidad</h1>
- <p>Acercarnos más a Jehová, alimentar nuestra fe y ayudarnos como familia a mantener hábitos espirituales que duren.</p>
- <div class="chips"><span class="chip">45–60 minutos</span><span class="chip">Toda la familia</span><span class="chip">Biblia + videos + conversación</span></div>
+<header>
+ <div class="tag">Herramienta de preparación semanal</div>
+ <h1>ADORACIÓN EN FAMILIA</h1>
+ <p>Investiga, organiza y prepara una adoración diferente cada semana con la Biblia, JW.ORG y la Biblioteca en Línea Watchtower.</p>
 </header>
-<main class="wrap">
-<div class="toolbar">
- <button class="alt" onclick="window.print()">Imprimir / Guardar PDF</button>
- <button onclick="copyBlogger()">Copiar HTML para Blogger</button>
-</div>
-
-<section class="card" id="selector-tema">
-<h2>Elegir el tema de esta semana</h2>
-<p class="lead">Cada semana puedes preparar una adoración diferente. Selecciona una sugerencia o escribe tu propio tema. La selección se usará como título y como punto de partida para la investigación.</p>
-<label for="temaSemana"><b>Tema semanal</b></label>
-<select id="temaSemana" style="width:100%;padding:12px;border:1px solid #b9c8d3;border-radius:8px;font-size:1rem;margin:8px 0">
-<option value="Cómo fortalecer nuestra espiritualidad">Cómo fortalecer nuestra espiritualidad</option>
-<option value="Cómo mejorar la comunicación en la familia">Cómo mejorar la comunicación en la familia</option>
-<option value="Cómo confiar más en Jehová">Cómo confiar más en Jehová</option>
-<option value="Cómo vencer la ansiedad y las preocupaciones">Cómo vencer la ansiedad y las preocupaciones</option>
-<option value="Cómo tomar buenas decisiones">Cómo tomar buenas decisiones</option>
-<option value="Cómo escoger buenas amistades">Cómo escoger buenas amistades</option>
-<option value="Cómo usar sabiamente el teléfono y las redes sociales">Cómo usar sabiamente el teléfono y las redes sociales</option>
-<option value="Cómo fortalecer la fe de nuestros hijos">Cómo fortalecer la fe de nuestros hijos</option>
-<option value="Cómo cultivar la gratitud">Cómo cultivar la gratitud</option>
-<option value="Cómo imitar la humildad de Jesús">Cómo imitar la humildad de Jesús</option>
-<option value="Cómo perdonar y mantener la paz familiar">Cómo perdonar y mantener la paz familiar</option>
-<option value="Cómo mantenernos leales a Jehová bajo presión">Cómo mantenernos leales a Jehová bajo presión</option>
-<option value="Cómo prepararnos para las reuniones">Cómo prepararnos para las reuniones</option>
-<option value="Cómo demostrar amor a los demás">Cómo demostrar amor a los demás</option>
-<option value="Cómo tener una buena rutina espiritual">Cómo tener una buena rutina espiritual</option>
-<option value="__custom">Escribir otro tema...</option>
+<div class="shell">
+<div class="layout">
+<nav>
+ <a href="#config">1. Tema y fecha</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#guardados">Temas guardados</a>
+</nav>
+<main>
+<section class="panel" id="config">
+<h2>1. Tema y fecha de la adoración</h2>
+<div class="hint">Elige un tema nuevo cada semana o escribe uno propio. La fecha genera automáticamente el identificador de la publicación: <b>AF-AAAA-MM-DD</b>.</div>
+<label for="topic">Tema</label>
+<select id="topic">
+<option>Cómo fortalecer nuestra espiritualidad</option><option>Cómo confiar más en Jehová</option><option>Cómo tomar buenas decisiones</option><option>Cómo escoger buenas amistades</option><option>Cómo mejorar la comunicación en la familia</option><option>Cómo vencer la ansiedad y las preocupaciones</option><option>Cómo usar sabiamente el teléfono y las redes sociales</option><option>Cómo fortalecer la fe de nuestros hijos</option><option>Cómo cultivar la gratitud</option><option>Cómo imitar la humildad de Jesús</option><option>Cómo perdonar y mantener la paz familiar</option><option>Cómo mantenernos leales a Jehová bajo presión</option><option>Cómo prepararnos para las reuniones</option><option>Cómo demostrar amor a los demás</option><option>Cómo tener una buena rutina espiritual</option><option value="custom">Escribir otro tema…</option>
 </select>
-<input id="temaPersonalizado" type="text" placeholder="Escribe aquí el tema de esta semana" style="display:none;width:100%;padding:12px;border:1px solid #b9c8d3;border-radius:8px;font-size:1rem;margin:5px 0 10px">
-<div class="grid">
-<div><label for="fechaSemana"><b>Semana / fecha</b></label><input id="fechaSemana" type="date" style="width:100%;padding:11px;border:1px solid #b9c8d3;border-radius:8px;margin-top:7px"></div>
-<div><label for="duracionSemana"><b>Duración</b></label><select id="duracionSemana" style="width:100%;padding:11px;border:1px solid #b9c8d3;border-radius:8px;margin-top:7px"><option>45–60 minutos</option><option>30 minutos</option><option>60 minutos</option></select></div>
+<div id="customWrap" class="hidden"><label for="customTopic">Tema personalizado</label><input id="customTopic" placeholder="Escribe el tema de esta semana"></div>
+<div class="row"><div><label for="date">Fecha de la adoración</label><input id="date" type="date"></div><div><label for="duration">Duración</label><select id="duration"><option>45–60 minutos</option><option>30 minutos</option><option>60 minutos</option></select></div></div>
+<div class="row"><div><label for="audience">Participantes</label><select id="audience"><option>Toda la familia</option><option>Adultos</option><option>Padres e hijos</option><option>Jóvenes</option></select></div><div><label for="blogtitle">Nombre del blog</label><input id="blogtitle" value="Adoración en Familia"></div></div>
+<div class="actions"><button id="saveDraft">Guardar borrador</button><button class="alt" id="loadDraft">Recuperar último borrador</button></div>
+<p class="muted" id="idPreview">Identificador: AF-AAAA-MM-DD</p>
+</section>
+
+<section class="panel" id="investigar">
+<h2>2. Investigar en JW.ORG y WOL</h2>
+<p>Usa estas búsquedas para localizar material relacionado con el tema. Se abren en pestañas nuevas. Lee el contexto original y después registra aquí las referencias que decidas utilizar.</p>
+<div class="actions"><a class="linkbtn" id="jwSearch" target="_blank" rel="noopener">Buscar el tema en JW.ORG</a><a class="linkbtn" id="wolSearch" target="_blank" rel="noopener">Buscar el tema en WOL</a><a class="linkbtn alt" href="https://www.jw.org/es/" target="_blank" rel="noopener">Abrir JW.ORG</a><a class="linkbtn alt" href="https://wol.jw.org/es/wol/h/r4/lp-s" target="_blank" rel="noopener">Abrir WOL</a></div>
+<div class="hint"><b>Importante:</b> esta aplicación facilita búsquedas y organiza las fuentes que selecciones. No extrae automáticamente el contenido de JW.ORG/WOL ni inventa resultados. Copia los datos bibliográficos y enlaces después de comprobarlos en la fuente oficial.</div>
+<label for="researchNotes">Notas de investigación / ideas principales encontradas</label><textarea id="researchNotes" placeholder="Resume con tus propias palabras las ideas de las publicaciones consultadas..."></textarea>
+</section>
+
+<section class="panel" id="contenido">
+<h2>3. Preparar el programa y el análisis bíblico</h2>
+<p class="muted">Edita cada parte para que corresponda al tema seleccionado. Añade textos bíblicos y preguntas que permitan participar a todos.</p>
+<label for="objective">Objetivo de la adoración</label><textarea id="objective">Ayudar a todos los miembros de la familia a comprender el tema, analizar principios bíblicos y escoger una aplicación práctica para la semana.</textarea>
+<div class="three">
+<div><label for="part1">Parte 1 · Título</label><input id="part1" value="¿Qué enseña la Biblia?"></div>
+<div><label for="time1">Tiempo</label><input id="time1" value="10 minutos"></div>
+<div><label for="texts1">Textos bíblicos</label><input id="texts1" placeholder="Ej.: Salmo 1:2, 3"></div>
 </div>
-<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
-<button type="button" onclick="aplicarTema()">Aplicar tema a esta adoración</button>
-<button type="button" class="alt" onclick="guardarTemaSemana()">Guardar en mi lista semanal</button>
+<label for="body1">Explicación y preguntas de la parte 1</label><textarea id="body1" placeholder="Escribe una explicación breve y preguntas para conversar..."></textarea>
+<div class="three">
+<div><label for="part2">Parte 2 · Título</label><input id="part2" value="¿Qué ejemplos podemos imitar?"></div>
+<div><label for="time2">Tiempo</label><input id="time2" value="10 minutos"></div>
+<div><label for="texts2">Textos bíblicos</label><input id="texts2" placeholder="Ej.: Hebreos 11:..."></div>
 </div>
-<p id="estadoTema" class="small" aria-live="polite">Tema actual: Cómo fortalecer nuestra espiritualidad.</p>
-<div id="historialTemas" class="activity" style="display:none"></div>
-<p class="small">Nota: seleccionar un tema cambia el título y permite organizarlo en el historial. Para preparar el contenido bíblico específico de otro tema, usa la investigación en JW.ORG y WOL y sustituye las secciones de estudio, textos y videos por referencias verificadas para ese tema.</p>
-</section>
-
-<section class="card">
-<h2>Preparación para quien dirige</h2>
-<p class="lead">No se trata de dar un discurso, sino de conversar y descubrir juntos cómo acercarnos más a Jehová. Procuren que todos participen, incluidos los niños. Acepten respuestas sinceras y eviten que alguien se sienta examinado.</p>
-<p><b>Material:</b> Biblias, papel y lápiz; un dispositivo para reproducir los videos oficiales. Lean los textos directamente en la Traducción del Nuevo Mundo.</p>
-<div class="grid">
-<div class="slot"><b>5 min</b>Introducción</div><div class="slot"><b>10 min</b>Alimentemos la espiritualidad</div><div class="slot"><b>10 min</b>Protejamos la amistad con Jehová</div><div class="slot"><b>10 min</b>Ejemplo bíblico</div><div class="slot"><b>10–15 min</b>Video y conversación</div><div class="slot"><b>5–10 min</b>Plan familiar y conclusión</div>
+<label for="body2">Explicación y preguntas de la parte 2</label><textarea id="body2" placeholder="Incluye un relato bíblico, preguntas y aplicaciones..."></textarea>
+<div class="three">
+<div><label for="part3">Parte 3 · Aplicación</label><input id="part3" value="¿Cómo ponerlo en práctica?"></div>
+<div><label for="time3">Tiempo</label><input id="time3" value="10 minutos"></div>
+<div><label for="texts3">Textos bíblicos</label><input id="texts3" placeholder="Ej.: Filipenses 4:..."></div>
 </div>
-<p class="small">Duración flexible: para una sesión de 45 minutos, usen un solo video y limiten los comentarios; para 60 minutos, incluyan ambos videos y amplíen las aplicaciones.</p>
+<label for="body3">Explicación y preguntas de la parte 3</label><textarea id="body3" placeholder="Escribe preguntas y una actividad familiar..."></textarea>
+<label for="conclusion">Conclusión y meta familiar</label><textarea id="conclusion" placeholder="¿Qué meta concreta se propone la familia para esta semana?"></textarea>
 </section>
 
-<section class="card">
-<h2>Introducción: ¿cómo está nuestra espiritualidad? <span class="time">— 5 minutos</span></h2>
-<p>Podemos comparar la espiritualidad con la salud física. Para mantenernos fuertes necesitamos alimento, descanso y ejercicio. De manera parecida, nuestra amistad con Jehová necesita atención regular: escuchar lo que dice en su Palabra, hablar con él y poner en práctica sus consejos.</p>
-<div class="bible"><b>Lean Santiago 4:8.</b> Fíjense en la invitación y en la promesa que contiene.</div>
-<ul class="questions">
-<li>¿Qué significa acercarnos a Jehová? ¿Es solo saber cosas acerca de él?</li>
-<li>¿Qué cosas nos ayudan a sentirlo más cerca?</li>
-<li>¿Qué actividades o preocupaciones podrían quitarnos tiempo para lo espiritual?</li>
-</ul>
-<p><b>Idea para destacar:</b> Jehová nos invita a acercarnos a él. No espera que seamos perfectos; desea que demos pasos sinceros para cultivar nuestra amistad con él.</p>
-</section>
-
-<section class="card">
-<h2>1. Alimentemos nuestra espiritualidad con la Palabra de Dios <span class="time">— 10 minutos</span></h2>
-<div class="bible"><b>Lean Salmo 1:1-3.</b> Comparen a la persona que disfruta de la ley de Jehová con un árbol plantado junto a corrientes de agua.</div>
-<ul class="questions">
-<li>¿Por qué un árbol necesita una fuente constante de agua? ¿Qué representa esa agua en nuestra vida espiritual?</li>
-<li>Según los versículos, ¿qué hace la persona que disfruta de la ley de Jehová?</li>
-<li>¿Qué diferencia hay entre leer un texto rápidamente y meditar en él?</li>
-<li>¿Cómo podemos encontrar tiempo para leer la Biblia aunque tengamos días ocupados?</li>
-</ul>
-<h3>Actividad: leer, pensar y aplicar</h3>
-<p>Lean en voz alta un pasaje corto, por ejemplo Salmo 23:1-3. Cada miembro elige una idea y completa:</p>
-<div class="activity">“Este pasaje me enseña que Jehová es…”.<br>“Puedo aplicar esta enseñanza cuando…”.</div>
-<div class="bible"><b>Lean Hebreos 5:14.</b> ¿Cómo se entrena nuestra capacidad para distinguir lo correcto de lo incorrecto? ¿Por qué la práctica es importante?</div>
-<p><b>Conclusión:</b> La lectura bíblica fortalece nuestra espiritualidad cuando pensamos en lo que aprendemos y lo convertimos en decisiones.</p>
-</section>
-
-<section class="card">
-<h2>2. Protejamos nuestra amistad con Jehová <span class="time">— 10 minutos</span></h2>
-<div class="bible"><b>Lean Filipenses 4:6, 7.</b> Observen qué nos anima a hacer el apóstol Pablo cuando estamos preocupados y qué resultado puede tener.</div>
-<ul class="questions">
-<li>¿Por qué Jehová quiere que le contemos nuestras preocupaciones?</li>
-<li>¿Qué podemos incluir en nuestras oraciones además de pedir ayuda?</li>
-<li>¿Cómo puede la oración ayudar a un joven, a un padre o a una madre cuando enfrentan presión?</li>
-<li>¿Qué significa orar con constancia, incluso cuando las cosas van bien?</li>
-</ul>
-<div class="bible"><b>Lean Deuteronomio 6:6, 7.</b> ¿En qué momentos del día podemos hablar de Jehová de manera natural?</div>
-<p><b>Conversación:</b> ¿Qué distracciones podrían debilitar nuestros hábitos espirituales? ¿Cómo podemos equilibrar entretenimiento, dispositivos, trabajo, estudio y actividades espirituales?</p>
-<p><b>Idea para destacar:</b> No solo hablamos con Jehová mediante la oración; también lo escuchamos al leer su Palabra y asistir a las reuniones. Nuestra amistad se fortalece cuando ambas cosas tienen un lugar en la vida.</p>
-</section>
-
-<section class="card">
-<h2>3. Imitemos a quienes confiaron en Jehová <span class="time">— 10 minutos</span></h2>
-<p>La espiritualidad se demuestra especialmente cuando tenemos que tomar decisiones o afrontar presión.</p>
-<div class="bible"><b>Lean 2 Reyes 18:5, 6.</b> ¿Qué cualidades de Ezequías se destacan?</div>
-<div class="bible"><b>Lean 2 Reyes 19:14-19.</b> Observen qué hizo Ezequías cuando recibió una amenaza y qué pidió a Jehová.</div>
-<ul class="questions">
-<li>¿Qué nos enseña Ezequías sobre confiar en Jehová cuando un problema parece demasiado grande?</li>
-<li>¿Qué hizo antes de actuar? ¿Cómo buscó la ayuda de Jehová?</li>
-<li>¿Qué presiones pueden poner a prueba nuestra fe hoy: compañeros, redes sociales, decisiones morales o temor al futuro?</li>
-<li>¿Cómo podemos demostrar que confiamos en Jehová al tomar decisiones?</li>
-</ul>
-<p><b>Aplicación familiar:</b> Piensen en una situación cotidiana en la que sería importante recordar un principio bíblico antes de decidir. ¿Qué texto podría ayudarnos?</p>
-</section>
-
-<section class="card">
-<h2>4. Video oficial y análisis familiar <span class="time">— 10 a 15 minutos</span></h2>
-<div class="video">
-<h3>Video principal: “Oh, Jehová, en ti confío”</h3>
-<p>El video presenta a Ezequías tomando decisiones basadas en la fe y la lealtad a Jehová.</p>
-<p><a href="https://www.jw.org/es/biblioteca/videos/rey-ezequias-confia-en-dios/" target="_blank" rel="noopener">Ver video en JW.ORG</a></p>
-<p><b>Antes de verlo:</b> ¿Qué creen que ayuda a una persona a mantenerse fiel cuando recibe presión?</p>
-<p><b>Después de verlo, comenten:</b></p>
-<ul class="questions">
-<li>¿Qué situación puso a prueba la confianza de Ezequías?</li>
-<li>¿Qué decisiones demostraron su fe y lealtad?</li>
-<li>¿Qué aprendemos sobre buscar la ayuda de Jehová?</li>
-<li>¿Cómo podemos imitarlo en la escuela, el trabajo, en casa o al elegir nuestro entretenimiento?</li>
-</ul>
+<section class="panel" id="recursos">
+<h2>4. Videos y publicaciones seleccionadas</h2>
+<p class="muted">Añade solo recursos oficiales que hayas comprobado y que realmente se relacionen con el tema.</p>
+<div class="refgrid">
+<div><label for="videoTitle">Título del video</label><input id="videoTitle" placeholder="Título exacto del video"></div>
+<div><label for="videoUrl">Enlace oficial del video</label><input id="videoUrl" placeholder="https://www.jw.org/es/..."></div>
 </div>
-<div class="video">
-<h3>Video complementario: “La adoración en familia: los obstáculos y los beneficios”</h3>
-<p><span class="small">Duración indicada en WOL: 8:04.</span></p>
-<p><a href="https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/" target="_blank" rel="noopener">Ver video en JW.ORG</a></p>
-<p>Si el tiempo lo permite, véanlo en esta sesión. Si no, guárdenlo para la próxima adoración.</p>
-<ul class="questions">
-<li>¿Qué obstáculos dificultan que una familia tenga su adoración con regularidad?</li>
-<li>¿Qué ideas ayudan a que todos disfruten y participen?</li>
-<li>¿Qué podríamos cambiar para que nuestra adoración sea más práctica y agradable?</li>
-</ul>
+<label for="videoQuestions">Preguntas para analizar el video</label><textarea id="videoQuestions" placeholder="¿Qué aprendemos? ¿Cómo aplicaríamos esta enseñanza?"></textarea>
+<div class="refgrid">
+<div><label for="pub1">Publicación / artículo 1</label><input id="pub1" placeholder="Título, revista, fecha o capítulo"></div>
+<div><label for="puburl1">Enlace de la publicación 1</label><input id="puburl1" placeholder="https://wol.jw.org/es/..."></div>
+<div><label for="pub2">Publicación / artículo 2</label><input id="pub2" placeholder="Título, revista, fecha o capítulo"></div>
+<div><label for="puburl2">Enlace de la publicación 2</label><input id="puburl2" placeholder="https://wol.jw.org/es/..."></div>
 </div>
+<label for="extraRefs">Otras referencias y notas bibliográficas</label><textarea id="extraRefs" placeholder="Anota otras publicaciones, capítulos, párrafos o enlaces comprobados."></textarea>
 </section>
 
-<section class="card">
-<h2>5. Preparemos un plan espiritual familiar <span class="time">— 5 a 10 minutos</span></h2>
-<p>Una buena adoración produce una acción concreta. No intenten cambiar todo a la vez. Elijan una meta pequeña, realista y que puedan revisar la próxima semana.</p>
-<div class="plan">
-<label><input type="checkbox"> Reservar un momento diario para leer la Biblia.</label>
-<label><input type="checkbox"> Dedicar tiempo a meditar en una idea del texto leído.</label>
-<label><input type="checkbox"> Hacer oraciones más específicas y expresar agradecimiento.</label>
-<label><input type="checkbox"> Proteger el horario de la adoración en familia.</label>
-<label><input type="checkbox"> Preparar juntos una reunión o conversar sobre un tema espiritual.</label>
-<label><input type="checkbox"> Elegir entretenimiento que no debilite nuestra amistad con Jehová.</label>
-</div>
-<p><b>Completen en familia:</b></p>
-<div class="write">Nuestra meta para esta semana será: ____________________________________________</div>
-<div class="write">¿Qué día y a qué hora la pondremos en práctica?: ________________________________</div>
-<div class="write">¿Cómo nos animaremos unos a otros?: __________________________________________</div>
-<div class="bible"><b>Lean Josué 24:15.</b> ¿Cómo podemos demostrar con nuestras decisiones que nuestra familia desea servir a Jehová?</div>
-<p>Terminen con una oración. Agradezcan a Jehová por su guía y pidan ayuda para cumplir la meta elegida.</p>
+<section class="panel" id="generar">
+<h2>5. Generar publicación HTML para Blogger</h2>
+<p>El resultado es un fragmento HTML para pegar en el editor de Blogger en modo HTML. Está diseñado con estilos propios y no reemplaza la plantilla de tu blog.</p>
+<div class="actions"><button id="generate">Generar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button></div>
+<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div>
+<label for="output">Código HTML generado</label><textarea id="output" spellcheck="false" placeholder="Pulsa Generar publicación..."></textarea>
+<div class="hint"><b>Publicación en Blogger:</b> abre Blogger → Nueva entrada → cambia a Vista HTML → pega el código → revisa la vista previa → publica. La publicación directa desde GitHub requiere configurar OAuth 2.0 y la API de Blogger con autorización de tu cuenta; esta versión no solicita ni almacena tus credenciales.</div>
 </section>
 
-<section class="card">
-<h2>Fuentes oficiales para profundizar</h2>
-<p>Estas publicaciones se utilizaron como base temática. Consulten los artículos completos en los sitios oficiales para ampliar el estudio y comprobar el contexto.</p>
-<ul class="source-list">
-<li><a href="https://www.jw.org/es/biblioteca/folletos/su-familia-puede-ser-feliz/adore-a-jehov%C3%A1-con-su-familia/" target="_blank" rel="noopener"><b>“Adore a Jehová con su familia”</b> — folleto Su familia puede ser feliz, sección 9.</a> Trata la amistad con Jehová, la oración, el estudio de la Palabra y la adoración familiar.</li>
-<li><a href="https://www.jw.org/es/biblioteca/folletos/voluntad-de-Jehov%C3%A1/testigos-jehov%C3%A1-adoraci%C3%B3n-familia/" target="_blank" rel="noopener"><b>“¿Qué es la adoración en familia?”</b> — Lección 10 del folleto ¿Quiénes hacen la voluntad de Jehová en nuestros días?</a> Explica el propósito de reservar tiempo para estudiar juntos y adaptar el contenido a la familia.</li>
-<li><a href="https://wol.jw.org/es/wol/d/r4/lp-s/1102014399" target="_blank" rel="noopener"><b>Biblioteca en Línea Watchtower: “Adore a Jehová con su familia”.</b></a> Referencia para profundizar en los textos y consejos de la sección 9.</li>
-<li><a href="https://wol.jw.org/es/wol/d/r4/lp-s/1102021342" target="_blank" rel="noopener"><b>“Cómo puede tener una familia feliz (parte 2)” — multimedia de la sección 4.</b></a> Incluye el video sobre obstáculos y beneficios de la adoración en familia.</li>
-<li><a href="https://www.jw.org/es/biblioteca/videos/rey-ezequias-confia-en-dios/" target="_blank" rel="noopener"><b>“Oh, Jehová, en ti confío”</b> — video sobre Ezequías.</a></li>
-<li><a href="https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/" target="_blank" rel="noopener"><b>“La adoración en familia: los obstáculos y los beneficios”</b> — video oficial.</a></li>
-</ul>
-<p class="small">Los textos bíblicos se indican para lectura y análisis; no se reproducen pasajes extensos. Las preguntas y actividades son una propuesta de estudio familiar basada en esos principios.</p>
+<section class="panel" id="guardados">
+<h2>Temas y borradores guardados</h2>
+<p class="muted">Los borradores se guardan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
+<div id="savedList">Todavía no hay borradores guardados.</div>
 </section>
-<footer>Adoración en familia · Cómo fortalecer nuestra espiritualidad</footer>
-</main>
+</main></div>
+<footer>Preparador de Adoración en Familia · Investiga siempre en las fuentes oficiales y verifica las referencias antes de publicar.</footer>
+</div>
 <script>
-
-function temaElegido(){
- const sel=document.getElementById('temaSemana');
- return sel.value==='__custom' ? document.getElementById('temaPersonalizado').value.trim() : sel.value;
+const $=id=>document.getElementById(id);
+let latestHTML='';
+function selectedTopic(){return $('topic').value==='custom'?$('customTopic').value.trim():$('topic').value}
+function idDate(){return $('date').value||''}
+function pubId(){return 'AF-'+(idDate()?idDate().split('-').join('-'):'AAAA-MM-DD')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{let u=new URL(s);return ['https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
+function updateLinks(){
+ const t=selectedTopic();const q=encodeURIComponent(t);
+ $('jwSearch').href='https://www.jw.org/es/search/?q='+q;
+ $('wolSearch').href='https://wol.jw.org/es/wol/s/r4/lp-s?q='+q;
+ $('idPreview').textContent='Identificador: '+pubId();
 }
-document.addEventListener('DOMContentLoaded',()=>{
- const sel=document.getElementById('temaSemana');
- const custom=document.getElementById('temaPersonalizado');
- sel.addEventListener('change',()=>{custom.style.display=sel.value==='__custom'?'block':'none';});
- mostrarTemasGuardados();
-});
-function aplicarTema(){
- const tema=temaElegido();
- if(!tema){alert('Escribe o selecciona un tema.');return;}
- document.querySelector('.hero h1').textContent=tema;
- const desc=document.querySelector('.hero p');
- desc.textContent='Adoración en familia: estudio bíblico, preguntas, actividades y aplicación práctica sobre '+tema.toLowerCase()+'.';
- document.getElementById('estadoTema').textContent='Tema actual: '+tema+'. Recuerda verificar y adaptar los textos, publicaciones y videos para este tema.';
+$('topic').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()});
+$('customTopic').addEventListener('input',updateLinks);$('date').addEventListener('change',updateLinks);
+function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','conclusion','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
+function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()}
+function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
+$('saveDraft').onclick=saveDraft;
+$('loadDraft').onclick=()=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(!list.length)return alert('No hay borradores guardados.');setData(list[0].data);alert('Se recuperó el último borrador.')}
+function renderSaved(){let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}$('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><button class="alt" onclick="loadSaved(${i})">Abrir</button></div>`).join(''):'Todavía no hay borradores guardados.'}
+window.loadSaved=i=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}}
+function makeSection(title,time,texts,body){return `<section><h2>${esc(title)} <small>— ${esc(time)}</small></h2>${texts?`<p class="af-bible"><b>Textos bíblicos:</b> ${esc(texts)}</p>`:''}${paragraphs(body)}</section>`}
+function paragraphs(s){return String(s||'').trim().split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
+function generate(){
+ const d=getData(),t=d.actualTopic;if(!t)return alert('Selecciona o escribe un tema.');
+ const date=d.date?new Date(d.date+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'}):'Fecha por confirmar';
+ const vid=safeUrl(d.videoUrl),u1=safeUrl(d.puburl1),u2=safeUrl(d.puburl2);
+ let refs='';
+ if(d.pub1)refs+=`<li>${u1?`<a href="${u1}" target="_blank" rel="noopener">`:''}${esc(d.pub1)}${u1?'</a>':''}</li>`;
+ if(d.pub2)refs+=`<li>${u2?`<a href="${u2}" target="_blank" rel="noopener">`:''}${esc(d.pub2)}${u2?'</a>':''}</li>`;
+ if(d.extraRefs)refs+=paragraphs(d.extraRefs);
+ const video=d.videoTitle||vid?`<section><h2>Video para analizar</h2><p><b>${esc(d.videoTitle||'Video seleccionado')}</b></p>${vid?`<p><a href="${vid}" target="_blank" rel="noopener">Ver video en JW.ORG</a></p>`:''}${paragraphs(d.videoQuestions)}</section>`:'';
+ latestHTML=`<style>
+.af-post{font:16px/1.7 Arial,sans-serif;color:#263746;max-width:900px;margin:0 auto}
+.af-post h1{font-size:2em;line-height:1.2;color:#12334b;margin:12px 0}
+.af-post h2{font-size:1.3em;color:#12334b;border-bottom:2px solid #d9ad55;padding-bottom:6px;margin:25px 0 10px}
+.af-post h2 small{font-size:.72em;color:#687c8d;font-weight:normal}
+.af-post .af-meta{color:#647789;font-size:.9em;border-bottom:1px solid #dce5eb;padding-bottom:12px}
+.af-post .af-objective,.af-post .af-bible{background:#f0f6f9;border-left:4px solid #24658a;padding:12px 15px;margin:14px 0;border-radius:5px}
+.af-post li{margin:7px 0}.af-post a{color:#155d89}
+</style>
+<article class="af-post">
+<div class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</div>
+<h1>${esc(t)}</h1>
+<p class="af-objective"><b>Objetivo:</b> ${esc(d.objective)}</p>
+<h2>Programa</h2><ul><li>${esc(d.part1)} — ${esc(d.time1)}</li><li>${esc(d.part2)} — ${esc(d.time2)}</li><li>${esc(d.part3)} — ${esc(d.time3)}</li>${d.videoTitle?'<li>Video y conversación</li>':''}<li>Conclusión y meta familiar</li></ul>
+${makeSection(d.part1,d.time1,d.texts1,d.body1)}
+${makeSection(d.part2,d.time2,d.texts2,d.body2)}
+${makeSection(d.part3,d.time3,d.texts3,d.body3)}
+${video}
+<section><h2>Meta para esta semana</h2>${paragraphs(d.conclusion)}<p>Como familia, escojamos una acción concreta que podamos poner en práctica y revisar en nuestra próxima adoración.</p></section>
+${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul></section>`:''}
+${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.researchNotes)}</section>`:''}
+<p class="af-meta">Adoración en familia · ${esc(d.blogtitle)}</p>
+</article>`;
+ $('output').value=latestHTML;$('preview').innerHTML=latestHTML;
 }
-function guardarTemaSemana(){
- const tema=temaElegido();
- if(!tema){alert('Escribe o selecciona un tema.');return;}
- const fecha=document.getElementById('fechaSemana').value || new Date().toISOString().slice(0,10);
- const duracion=document.getElementById('duracionSemana').value;
- let lista=[];
- try{lista=JSON.parse(localStorage.getItem('adoracionFamiliaTemas_v1')||'[]')}catch(e){}
- lista.unshift({tema,fecha,duracion});
- lista=lista.slice(0,52);
- localStorage.setItem('adoracionFamiliaTemas_v1',JSON.stringify(lista));
- mostrarTemasGuardados();
- document.getElementById('estadoTema').textContent='Guardado: '+tema+' ('+fecha+').';
-}
-function mostrarTemasGuardados(){
- const box=document.getElementById('historialTemas'); if(!box)return;
- let lista=[];try{lista=JSON.parse(localStorage.getItem('adoracionFamiliaTemas_v1')||'[]')}catch(e){}
- if(!lista.length){box.style.display='none';return;}
- box.style.display='block';
- box.innerHTML='<b>Temas semanales guardados en este dispositivo</b><ul>'+lista.map(x=>'<li>'+escapeTema(x.fecha)+' — '+escapeTema(x.tema)+' ('+escapeTema(x.duracion)+')</li>').join('')+'</ul>';
-}
-function escapeTema(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function copyBlogger(){
- const main=document.querySelector('main').cloneNode(true);
- main.querySelector('.toolbar')?.remove();
- main.querySelectorAll('button').forEach(b=>b.remove());
- const css=`<style>body{font:16px/1.65 Arial,sans-serif;color:#263746;max-width:900px;margin:20px auto;padding:0 14px}h1,h2{color:#12324a}h2{border-bottom:2px solid #d7ad58;padding-bottom:7px}h3{color:#246487}.bible{background:#f1f6f9;border-left:4px solid #246487;padding:12px 15px;margin:12px 0}.video{border:1px solid #dce5eb;border-radius:9px;padding:14px;margin:12px 0}.small,.time{color:#647789;font-size:.9em}.write{border:1px dashed #9eafbd;padding:10px;margin:8px 0}li{margin:6px 0}a{color:#155d89}</style>`;
- const area=document.createElement('textarea');area.value=css+main.innerHTML;document.body.appendChild(area);area.select();
- try{document.execCommand('copy');alert('Contenido HTML copiado. En Blogger, crea una entrada, cambia a Vista HTML y pega el contenido.');}
- catch(e){alert('No se pudo copiar automáticamente. Copia el contenido manualmente.');}
- area.remove();
-}
+$('generate').onclick=generate;
+$('copy').onclick=async()=>{if(!latestHTML)generate();try{await navigator.clipboard.writeText(latestHTML);alert('HTML copiado. Pégalo en Blogger en Vista HTML.')}catch(e){$('output').select();document.execCommand('copy');alert('HTML copiado.')}};
+$('download').onclick=()=>{if(!latestHTML)generate();let blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pubId().toLowerCase()+'.html');a.click();URL.revokeObjectURL(a.href)};
+$('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();
 </script>
 </body></html>
