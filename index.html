@@ -173,7 +173,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="guardados">
 <h2>Temas y borradores guardados</h2>
 <p class="muted">Los borradores se guardan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
-<div class="hint">Cada borrador puede exportarse por separado. JSON conserva todos los campos editables; PDF sirve para imprimir o compartir; DOCX permite seguir editando en Word.</div>
+<div class="hint">Cada borrador puede exportarse por separado. JSON conserva todos los campos editables; PDF sirve para imprimir o compartir; DOCX permite seguir editando en Word; HTML Blogger genera y descarga la publicación con el diseño de la sección 5.</div>
 <div id="savedList">Todavía no hay borradores guardados.</div>
 <p class="muted">Nota: el formato JWPUB es un paquete propio de publicaciones de JW Library. Esta aplicación no puede crear un archivo JWPUB auténtico; no se ofrecerá una descarga con esa extensión que pueda resultar incompatible o engañosa.</p>
 </section>
@@ -212,12 +212,25 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function savedFilename(x,ext){return ((x.id||'adoracion-familia')+'-'+(x.topic||'borrador').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')).slice(0,100)+'.'+ext}
 function renderSaved(){
  let list=readSavedDrafts();
- $('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button></div></div>`).join(''):'Todavía no hay borradores guardados.';
+ $('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button class="gold" onclick="exportSavedBloggerHTML(${i})">HTML Blogger</button></div></div>`).join(''):'Todavía no hay borradores guardados.';
 }
 window.loadSaved=i=>{let list=readSavedDrafts();if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}};
 window.exportSavedJSON=i=>{
  const x=readSavedDrafts()[i];if(!x)return;
  downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));
+};
+window.exportSavedBloggerHTML=i=>{
+ const x=readSavedDrafts()[i];if(!x)return;
+ if(!x.data){alert('Este borrador no contiene los datos necesarios.');return;}
+ const current=getData();
+ try{
+   setData(x.data);
+   generate();
+   if(!latestHTML){alert('No se pudo generar la publicación HTML.');return;}
+   downloadBlob(new Blob([latestHTML],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));
+ }finally{
+   setData(current);
+ }
 };
 function buildSavedHTML(x){
  const d=x.data||{},val=k=>esc(d[k]||'');
