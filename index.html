@@ -61,6 +61,9 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="contenido">
 <h2>3. Preparar el programa y el análisis bíblico</h2>
 <p class="muted">Edita cada parte para que corresponda al tema seleccionado. Añade textos bíblicos y preguntas que permitan participar a todos.</p>
+<div class="hint"><b>Generación automática:</b> selecciona un tema en la sección 1 y pulsa el botón. Se completarán las tres partes con textos bíblicos y preguntas iniciales para analizar en familia.</div>
+<div class="actions"><button type="button" id="autoBiblical">Generar textos bíblicos y preguntas</button><button type="button" class="alt" id="clearBiblical">Limpiar las tres partes</button></div>
+<p id="autoStatus" class="muted" aria-live="polite">Elige un tema y pulsa «Generar textos bíblicos y preguntas».</p>
 <label for="objective">Objetivo de la adoración</label><textarea id="objective">Ayudar a todos los miembros de la familia a comprender el tema, analizar principios bíblicos y escoger una aplicación práctica para la semana.</textarea>
 <div class="three">
 <div><label for="part1">Parte 1 · Título</label><input id="part1" value="¿Qué enseña la Biblia?"></div>
@@ -179,6 +182,81 @@ ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.resea
 $('generate').onclick=generate;
 $('copy').onclick=async()=>{if(!latestHTML)generate();try{await navigator.clipboard.writeText(latestHTML);alert('HTML copiado. Pégalo en Blogger en Vista HTML.')}catch(e){$('output').select();document.execCommand('copy');alert('HTML copiado.')}};
 $('download').onclick=()=>{if(!latestHTML)generate();let blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pubId().toLowerCase()+'.html');a.click();URL.revokeObjectURL(a.href)};
-$('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();
+
+const familyStudyPlans = {
+"Cómo fortalecer nuestra espiritualidad":[
+["¿Qué significa ser espiritualmente fuerte?","Santiago 4:8; Salmo 1:1-3","¿Qué significa acercarnos a Jehová?\n¿Por qué se compara a la persona espiritual con un árbol bien regado?\n¿Qué hábito nos ayudará a acercarnos más a Jehová?"],
+["¿Cómo alimentamos nuestra espiritualidad?","Mateo 4:4; Hebreos 5:14","¿Por qué necesitamos alimentarnos de la Palabra de Dios?\n¿Cómo entrenamos nuestra capacidad de distinguir lo correcto de lo incorrecto?\n¿Qué diferencia hay entre leer y meditar?"],
+["¿Cómo mantenemos fuerte nuestra amistad con Jehová?","Filipenses 4:6, 7; Deuteronomio 6:6, 7","¿Qué podemos incluir en nuestras oraciones?\n¿Cómo podemos hablar de Jehová durante el día?\n¿Qué meta espiritual concreta cumpliremos esta semana?"]],
+"Cómo confiar más en Jehová":[
+["¿Por qué podemos confiar en Jehová?","Proverbios 3:5, 6; Salmo 37:5","¿Qué significa confiar en Jehová con todo el corazón?\n¿Qué podría hacer que confiemos demasiado en nuestro propio criterio?\n¿Cómo demostramos que tomamos en cuenta a Jehová?"],
+["¿Qué ejemplos fortalecen nuestra confianza?","2 Reyes 18:5, 6; 19:14-19","¿Qué hizo Ezequías cuando recibió una amenaza?\n¿Qué nos enseña su ejemplo sobre acudir a Jehová?\n¿Qué situación actual requiere confianza en Jehová?"],
+["¿Cómo demostramos confianza cada día?","Salmo 56:3, 4; Isaías 41:10","¿Qué podemos hacer cuando sentimos miedo?\n¿Qué promesas de Jehová nos dan valor?\n¿Qué decisión de esta semana demostrará nuestra confianza?"]],
+"Cómo tomar buenas decisiones":[
+["¿Qué guía necesitamos para decidir bien?","Salmo 119:105; Proverbios 14:15","¿Por qué la Palabra de Dios es como una lámpara?\n¿Por qué no debemos creer todo lo que oímos?\n¿Qué principio bíblico puede guiarnos?"],
+["¿Cómo pensar antes de actuar?","Proverbios 15:22; Lucas 14:28","¿Por qué es útil buscar consejo?\n¿Qué significa calcular el costo antes de actuar?\n¿Qué consecuencias conviene considerar?"],
+["¿Cómo saber si una decisión agrada a Jehová?","Efesios 5:10, 15-17; 1 Corintios 10:31","¿Qué significa asegurarnos de lo que agrada a Jehová?\n¿Cómo podemos usar bien nuestro tiempo?\n¿Cómo influye nuestra decisión en los demás?"]],
+"Cómo escoger buenas amistades":[
+["¿Por qué influyen tanto nuestras amistades?","Proverbios 13:20; 1 Corintios 15:33","¿Cómo nos afecta la compañía que elegimos?\n¿Qué advertencia da 1 Corintios 15:33?\n¿Qué cualidades buscamos en un buen amigo?"],
+["¿Qué amistades nos acercan a Jehová?","Salmo 119:63; Proverbios 17:17","¿Qué significa ser compañero de quienes temen a Jehová?\n¿Cómo demuestra un amigo verdadero su lealtad?\n¿Cómo podemos ser una buena influencia?"],
+["¿Cómo actuar ante la presión de grupo?","Éxodo 23:2; Daniel 1:8","¿Por qué no debemos seguir a la mayoría cuando hace lo malo?\n¿Qué decisión tomó Daniel?\n¿Qué podríamos decir con respeto ante una presión incorrecta?"]],
+"Cómo mejorar la comunicación en la familia":[
+["¿Qué caracteriza una buena comunicación?","Santiago 1:19; Proverbios 18:13","¿Qué significa ser rápido para escuchar y lento para hablar?\n¿Por qué es injusto responder sin escuchar?\n¿Cómo demostramos que valoramos la opinión de cada miembro?"],
+["¿Cómo hablar con cariño y respeto?","Efesios 4:29, 31, 32; Proverbios 15:1","¿Qué palabras edifican?\n¿Cómo puede una respuesta amable calmar una situación tensa?\n¿Qué expresiones conviene evitar?"],
+["¿Cómo resolver desacuerdos?","Colosenses 3:13; Mateo 5:23, 24","¿Por qué es importante perdonar?\n¿Qué pasos podemos dar para hacer las paces?\n¿Qué acuerdo familiar pondremos en práctica?"]],
+"Cómo vencer la ansiedad y las preocupaciones":[
+["¿Qué hacer cuando estamos preocupados?","Filipenses 4:6, 7; Salmo 55:22","¿Qué podemos hacer en vez de cargar solos con nuestras preocupaciones?\n¿Qué incluye una oración sincera?\n¿Cómo puede proteger nuestro corazón la paz de Dios?"],
+["¿Qué ejemplos bíblicos nos animan?","1 Samuel 1:10, 11, 18; 1 Pedro 5:7","¿Cómo expresó Ana su angustia?\n¿Qué cambió después de orar?\n¿Qué nos enseña 1 Pedro 5:7 sobre el interés de Jehová?"],
+["¿Qué pasos prácticos podemos dar?","Mateo 6:34; Proverbios 12:25","¿Por qué Jesús nos anima a no angustiarnos por el día siguiente?\n¿Cómo podemos animar a alguien preocupado?\n¿Qué paso práctico sí podemos dar?"]],
+"Cómo usar sabiamente el teléfono y las redes sociales":[
+["¿Cómo demostrar autodominio?","1 Corintios 6:12; Efesios 5:15, 16","¿Qué significa no dejarse dominar por nada?\n¿Cómo podemos comprar el tiempo oportuno?\n¿Qué señales muestran que el teléfono ocupa demasiado tiempo?"],
+["¿Cómo proteger el corazón y la mente?","Proverbios 4:23; Filipenses 4:8","¿Por qué debemos proteger el corazón?\n¿Qué cosas merecen ocupar nuestros pensamientos?\n¿Qué contenido deberíamos evitar y por qué?"],
+["¿Cómo establecer buenos límites?","1 Corintios 10:23, 24; Romanos 12:2","¿Por qué no todo lo permitido es beneficioso?\n¿Cómo evitar que las redes influyan mal en nosotros?\n¿Qué límite concreto podemos acordar?"]],
+"Cómo fortalecer la fe de nuestros hijos":[
+["¿Cómo se cultiva la fe desde pequeños?","2 Timoteo 3:14, 15; Deuteronomio 6:6, 7","¿Quién ayudó a Timoteo a conocer las Escrituras?\n¿Cómo pueden los padres enseñar en situaciones cotidianas?\n¿Qué preguntas de los niños podemos aprovechar?"],
+["¿Cómo enseñar con el ejemplo?","1 Corintios 11:1; Santiago 1:22","¿Por qué el ejemplo enseña tanto como las palabras?\n¿Qué ven los hijos en nuestra rutina espiritual?\n¿Qué aspecto de nuestro ejemplo queremos mejorar?"],
+["¿Cómo ayudar a los hijos a hacer suya la fe?","Romanos 12:2; 1 Pedro 3:15","¿Cómo pueden los jóvenes razonar por sí mismos con la Biblia?\n¿Cómo responder con respeto sobre nuestras creencias?\n¿Qué tema bíblico investigaremos juntos?"]],
+"Cómo cultivar la gratitud":[
+["¿Por qué ser agradecidos?","1 Tesalonicenses 5:18; Salmo 103:2","¿Por qué la gratitud forma parte de la voluntad de Dios?\n¿Qué beneficios tiene recordar lo que Jehová hace?\n¿Qué bendición no queremos dar por sentada?"],
+["¿Qué ejemplos de gratitud podemos imitar?","Lucas 17:11-19; Salmo 116:12","¿Qué hizo uno de los hombres curados por Jesús?\n¿Qué nos enseña su reacción?\n¿Cómo demostramos agradecimiento a Jehová y a los demás?"],
+["¿Cómo expresar gratitud en familia?","Colosenses 3:15; Efesios 5:20","¿Cómo contribuye la gratitud a la paz?\n¿Por qué debemos expresar agradecimiento?\n¿Qué agradecimiento específico expresaremos hoy?"]],
+"Cómo imitar la humildad de Jesús":[
+["¿Qué es la humildad?","Filipenses 2:3, 4; Mateo 11:29","¿Qué significa considerar a los demás?\n¿Qué aprendemos de la actitud de Jesús?\n¿Cómo se demuestra humildad en casa?"],
+["¿Cómo demostró Jesús humildad?","Juan 13:3-5, 12-15; Mateo 20:28","¿Por qué fue sorprendente que Jesús lavara los pies?\n¿Qué enseñó sobre servir?\n¿Qué tarea humilde podemos hacer?"],
+["¿Cómo cultivar humildad cada día?","Santiago 4:6; Proverbios 11:2","¿Por qué Jehová favorece a los humildes?\n¿Cómo reaccionamos cuando nos corrigen?\n¿Qué podemos hacer para aceptar consejos?"]],
+"Cómo perdonar y mantener la paz familiar":[
+["¿Por qué es necesario perdonar?","Efesios 4:32; Colosenses 3:13","¿Cómo nos perdona Jehová?\n¿Qué significa perdonar de corazón?\n¿Por qué guardar resentimiento daña la paz?"],
+["¿Cómo resolver un conflicto con amor?","Proverbios 15:1; Mateo 18:15","¿Cómo evita una respuesta apacible que aumente una discusión?\n¿Por qué conviene hablar directamente y con respeto?\n¿Qué debemos evitar?"],
+["¿Cómo contribuir a la paz?","Romanos 12:18; Mateo 5:9","¿Qué significa hacer lo posible por estar en paz?\n¿Qué está bajo nuestro control?\n¿Qué paso de reconciliación podemos dar?"]],
+"Cómo mantenernos leales a Jehová bajo presión":[
+["¿Qué significa ser leal a Jehová?","Salmo 18:25; Deuteronomio 10:12","¿Qué implica mostrar lealtad?\n¿Cómo se relaciona con el amor a Dios?\n¿Qué situaciones ponen a prueba nuestra lealtad?"],
+["¿Qué ejemplos de lealtad podemos imitar?","Daniel 3:16-18; Daniel 6:10","¿Qué decisión tomaron los tres hebreos?\n¿Cómo mantuvo Daniel sus hábitos espirituales?\n¿Qué aprendemos de su valor?"],
+["¿Cómo prepararnos para resistir la presión?","1 Corintios 10:13; 1 Pedro 5:9","¿Qué seguridad da Jehová ante las tentaciones?\n¿Por qué ayuda decidir de antemano?\n¿Qué respuesta respetuosa podemos preparar?"]],
+"Cómo prepararnos para las reuniones":[
+["¿Por qué son importantes las reuniones?","Hebreos 10:24, 25; Salmo 122:1","¿Cómo nos animamos unos a otros?\n¿Qué actitud muestra el salmista?\n¿Qué beneficios recibimos al asistir?"],
+["¿Cómo prepararnos bien?","Proverbios 21:5; Esdras 7:10","¿Por qué es útil preparar con tiempo?\n¿Qué hizo Esdras antes de enseñar?\n¿Qué podemos hacer para llegar preparados?"],
+["¿Cómo aprovechar mejor las reuniones?","Lucas 8:18; Hebreos 3:13","¿Qué significa prestar atención a cómo escuchamos?\n¿Cómo animamos a otros con nuestros comentarios?\n¿Qué objetivo tendremos para la próxima reunión?"]],
+"Cómo demostrar amor a los demás":[
+["¿Cómo define la Biblia el amor?","1 Corintios 13:4-7; Juan 13:34, 35","¿Qué cualidades del amor se mencionan?\n¿Por qué el amor identifica a los discípulos de Jesús?\n¿Qué cualidad necesitamos demostrar más?"],
+["¿Cómo mostró Jesús amor?","Marcos 6:34; Juan 15:13","¿Qué sintió Jesús al ver a las personas?\n¿Cómo demostró amor con sus acciones?\n¿Qué sacrificio pequeño podemos hacer?"],
+["¿Cómo demostrar amor en la vida diaria?","1 Juan 3:18; Gálatas 6:10","¿Qué significa amar con hechos?\n¿A quién podemos hacer el bien esta semana?\n¿Cómo mostramos amor a quien piensa distinto?"]],
+"Cómo tener una buena rutina espiritual":[
+["¿Por qué necesitamos regularidad?","1 Timoteo 4:7, 8; Salmo 1:2","¿Qué comparación hace Pablo con el entrenamiento?\n¿Por qué la devoción piadosa requiere esfuerzo constante?\n¿Qué hábito queremos fortalecer?"],
+["¿Qué hábitos nos acercan a Jehová?","Josué 1:8; Filipenses 4:6","¿Qué lugar debe tener la Palabra de Dios?\n¿Cómo puede la oración formar parte de cada día?\n¿Qué nos ayuda a mantener estos hábitos?"],
+["¿Cómo hacer un plan realista?","Efesios 5:15, 16; Proverbios 16:3","¿Cómo podemos usar bien el tiempo?\n¿Por qué es mejor una meta concreta?\n¿Qué horario familiar podemos proteger?"]]
+};
+function generateBiblicalContent(){
+ const topic=selectedTopic();
+ const plan=familyStudyPlans[topic];
+ if(!plan){$('autoStatus').textContent='Este tema personalizado aún no tiene un esquema automático. Usa las búsquedas de JW.ORG y WOL para investigar y añade los textos y preguntas verificados.';return;}
+ const ids=[['part1','time1','texts1','body1'],['part2','time2','texts2','body2'],['part3','time3','texts3','body3']];
+ plan.forEach((item,i)=>{const row=ids[i];$(row[0]).value=item[0];$(row[1]).value='10 minutos';$(row[2]).value=item[1];$(row[3]).value=item[2];});
+ $('autoStatus').textContent='Propuesta generada para «'+topic+'». Comprueba los textos en su contexto bíblico y adapta las preguntas a todos los miembros de la familia.';
+}
+$('autoBiblical').addEventListener('click',generateBiblicalContent);
+$('clearBiblical').addEventListener('click',()=>{['texts1','texts2','texts3','body1','body2','body3'].forEach(id=>$(id).value='');$('autoStatus').textContent='Se limpiaron los textos y preguntas.';});
+$('topic').addEventListener('change',()=>{if($('topic').value!=='custom')generateBiblicalContent();});
+
+$('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();
 </script>
 </body></html>
