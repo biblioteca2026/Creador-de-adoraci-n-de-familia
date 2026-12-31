@@ -146,7 +146,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <h2>5. Generar publicación HTML para Blogger</h2>
 <p>El resultado es un fragmento HTML para pegar en el editor de Blogger en modo HTML. Está diseñado con estilos propios y no reemplaza la plantilla de tu blog.</p>
 <div class="actions"><button id="generate">Generar publicación</button><button class="gold" type="button" id="savePublication">Guardar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button><button class="gold" type="button" id="printPdf">Imprimir / Guardar en PDF</button></div>
-<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div><div class="hint" id="publicationSaveStatus" aria-live="polite">Las publicaciones guardadas quedarán disponibles en este navegador.</div><div id="savedPublications" class="hidden"></div>
+<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div><div class="hint" id="publicationSaveStatus" aria-live="polite">Las publicaciones guardadas quedarán disponibles en este navegador.</div>
 <label for="output">Código HTML generado</label><textarea id="output" spellcheck="false" placeholder="Pulsa Generar publicación..."></textarea>
 <div class="hint"><b>Publicación en Blogger:</b> abre Blogger → Nueva entrada → cambia a Vista HTML → pega el código → revisa la vista previa → publica. La publicación directa desde GitHub requiere configurar OAuth 2.0 y la API de Blogger con autorización de tu cuenta; esta versión no solicita ni almacena tus credenciales.</div>
 </section>
@@ -169,9 +169,13 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 </section>
 
 <section class="panel" id="guardados">
-<h2>Temas y borradores guardados</h2>
-<p class="muted">Los borradores se guardan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
-<div class="hint">Cada borrador puede exportarse por separado. JSON conserva todos los campos editables; PDF sirve para imprimir o compartir; DOCX permite seguir editando en Word; HTML Blogger genera y descarga la publicación con el diseño de la sección 5.</div>
+<h2>Temas, publicaciones y borradores guardados</h2>
+<p class="muted">Las publicaciones finales y los borradores se conservan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
+<h3>1. Publicaciones guardadas</h3>
+<div class="hint">Publicaciones finales listas para abrir, compartir o exportar.</div>
+<div id="savedPublications">Todavía no hay publicaciones guardadas.</div>
+<h3>2. Borradores guardados</h3>
+<div class="hint">Los borradores conservan todos los campos editables. Puedes abrirlos para continuar trabajando o recuperarlos en el formulario.</div>
 <div id="savedList">Todavía no hay borradores guardados.</div>
 <p class="muted">Edifique su fe y la de su familia. Solo se usa información oficial de JW.ORG.</p>
 </section>
@@ -264,7 +268,7 @@ function renderSaved(){
  const box=$('savedList');if(!box)return;
  const drafts=readSavedDrafts();
  if(!drafts.length){box.innerHTML='Todavía no hay borradores guardados.';return;}
- box.innerHTML=drafts.map((x,i)=>`<div class="hint"><b>${esc(x.topic||'Sin tema')}</b> · ${esc(x.date||'Sin fecha')} <span class="tag">${esc(x.id||'Borrador')}</span><div class="actions"><button type="button" class="alt" onclick="openSavedDraft(${i})">Abrir</button><button type="button" class="alt" onclick="exportDraftJSON(${i})">JSON</button><button type="button" class="alt" onclick="exportSavedPDF(${i})">PDF</button><button type="button" class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button type="button" class="alt" onclick="exportDraftHTML(${i})">HTML Blogger</button><button type="button" class="alt" onclick="deleteSavedDraft(${i})">Eliminar</button></div></div>`).join('');
+ box.innerHTML=drafts.map((x,i)=>`<div class="hint"><b>${esc(x.topic||'Sin tema')}</b> · ${esc(x.date||'Sin fecha')} <span class="tag">${esc(x.id||'Borrador')}</span><div class="actions"><button type="button" class="alt" onclick="openSavedDraft(${i})">Abrir</button><button type="button" class="alt" onclick="recoverSavedDraft(${i})">Recuperar</button><button type="button" class="alt" onclick="exportDraftJSON(${i})">JSON</button><button type="button" class="alt" onclick="exportSavedPDF(${i})">PDF</button><button type="button" class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button type="button" class="alt" onclick="exportDraftHTML(${i})">HTML Blogger</button><button type="button" class="alt" onclick="deleteSavedDraft(${i})">Eliminar</button></div></div>`).join('');
 }
 function saveDraft(){
  const data=getData(),topic=data.actualTopic;
@@ -284,6 +288,7 @@ function applyDraft(item){
  latestHTML='';$('output').value='';$('preview').innerHTML='<p class="muted">Borrador recuperado. Pulsa «Generar publicación» para ver la vista previa.</p>';
 }
 window.openSavedDraft=i=>{const x=readSavedDrafts()[i];if(!x)return;applyDraft(x);$('config').scrollIntoView({behavior:'smooth'});};
+window.recoverSavedDraft=i=>{const x=readSavedDrafts()[i];if(!x)return;applyDraft(x);$('config').scrollIntoView({behavior:'smooth'});alert('Borrador recuperado. Ya puedes continuar editándolo.');};
 window.deleteSavedDraft=i=>{const a=readSavedDrafts();if(!a[i]||!confirm('¿Eliminar este borrador?'))return;a.splice(i,1);localStorage.setItem(DRAFTS_STORAGE_KEY,JSON.stringify(a));renderSaved();};
 window.exportDraftJSON=i=>{const x=readSavedDrafts()[i];if(!x)return;downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));};
 window.exportDraftHTML=i=>{const x=readSavedDrafts()[i];if(!x)return;downloadBlob(new Blob([buildSavedHTML(x)],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));};
