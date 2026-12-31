@@ -69,13 +69,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="investigar">
 <h2>2. Investigar en JW.ORG y WOL</h2>
 <p>Usa estas búsquedas para localizar material relacionado con el tema. Se abren en pestañas nuevas. Lee el contexto original y después registra aquí las referencias que decidas utilizar.</p>
-<div class="actions"><a class="linkbtn" id="jwSearch" target="_blank" rel="noopener">Buscar el tema en JW.ORG</a><a class="linkbtn" id="wolSearch" target="_blank" rel="noopener">Buscar el tema en WOL</a><a class="linkbtn alt" href="https://www.jw.org/es/" target="_blank" rel="noopener">Abrir JW.ORG</a><a class="linkbtn alt" href="https://wol.jw.org/es/wol/h/r4/lp-s" target="_blank" rel="noopener">Abrir WOL</a></div>
-<label for="wolResearchUrl">URL de WOL (pega el enlace de la publicación o búsqueda)</label>
-<div class="row">
-<div><input id="wolResearchUrl" type="url" placeholder="https://wol.jw.org/es/wol/..."></div>
-<div><button type="button" id="openWolResearch">Abrir URL de WOL</button></div>
-</div>
-<div class="hint"><b>Importante:</b> esta aplicación facilita búsquedas y organiza las fuentes que selecciones. No extrae automáticamente el contenido de JW.ORG/WOL ni inventa resultados. Copia los datos bibliográficos y enlaces después de comprobarlos en la fuente oficial.</div>
+<div class="actions"><a class="linkbtn" id="wolSearch" target="_blank" rel="noopener">Buscar el tema en WOL</a></div>
+<div class="hint"><b>Importante:</b> la búsqueda del tema se prepara automáticamente en la Biblioteca en Línea WOL. Consulta los resultados oficiales y registra aquí las referencias que decidas utilizar. La aplicación no extrae automáticamente el contenido de JW.ORG/WOL.</div>
 <label for="researchNotes">Notas de investigación / ideas principales encontradas</label><textarea id="researchNotes" placeholder="Resume con tus propias palabras las ideas de las publicaciones consultadas..."></textarea>
 </section>
 
@@ -125,11 +120,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="hint"><b>Búsqueda automática por tema:</b> al seleccionar o cambiar el tema en la sección 1, se prepara una búsqueda de JW.ORG filtrada para mostrar videos relacionados. También se actualizan las sugerencias disponibles en esta sección. Abre los resultados oficiales, elige un video y comprueba que realmente corresponda al tema.</div>
 <div class="actions"><a class="linkbtn" id="jwVideoSearch" target="_blank" rel="noopener">Ver resultados de videos del tema en JW.ORG</a><a class="linkbtn alt" href="https://www.jw.org/es/biblioteca/videos/" target="_blank" rel="noopener">Abrir biblioteca de videos</a></div>
 <p class="muted" id="videoSearchHint">La búsqueda se actualizará automáticamente cuando cambies el tema.</p>
-<label for="videoSearchUrl">URL de búsqueda de videos en JW.ORG (puedes modificarla)</label>
-<div class="row">
-<div><input id="videoSearchUrl" type="url" placeholder="https://www.jw.org/es/search/?q=..."></div>
-<div><button type="button" id="openVideoSearch">Abrir esta búsqueda en JW.ORG</button></div>
-</div>
+<p class="muted">La búsqueda de videos se prepara automáticamente según el tema seleccionado. Utiliza el botón «Ver resultados de videos del tema en JW.ORG» de arriba o las sugerencias de esta sección.</p>
 
 <div class="actions"><button type="button" id="recommendVideos">Actualizar sugerencias para este tema</button></div>
 <div id="videoRecommendations" class="hint" aria-live="polite">Las sugerencias se actualizarán al elegir un tema.</div>
@@ -211,44 +202,7 @@ $('customTopic').addEventListener('input',()=>{updateLinks();renderVideoRecommen
 $('date').addEventListener('change',updateLinks);
 $('videoSearchUrl').addEventListener('input',()=>{$('videoSearchUrl').dataset.userEdited='1';});
 $('wolResearchUrl').addEventListener('input',()=>{$('wolResearchUrl').dataset.userEdited='1';});
-$('openWolResearch').addEventListener('click',()=>{const u=safeUrl($('wolResearchUrl').value);if(!u){alert('Introduce una URL válida de wol.jw.org.');return;}try{if(new URL(u).hostname!=='wol.jw.org'){alert('La URL debe pertenecer a wol.jw.org.');return;}}catch(e){alert('Introduce una URL válida de WOL.');return;}window.open(u,'_blank','noopener');});
-$('openVideoSearch').addEventListener('click',()=>{const u=safeUrl($('videoSearchUrl').value);if(!u){alert('Introduce una URL válida de JW.ORG.');return;}try{if(!['jw.org','www.jw.org'].includes(new URL(u).hostname)){alert('La URL debe pertenecer a JW.ORG.');return;}}catch(e){alert('Introduce una URL válida de JW.ORG.');return;}window.open(u,'_blank','noopener');});
-
-function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','articleJwUrl','articleWolUrl','wolResearchUrl','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','part4','time4','texts4','body4','part5','time5','texts5','body5','conclusion','videoSearchUrl','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
-function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});if(d.wolResearchUrl)$('wolResearchUrl').dataset.userEdited='1';if(d.videoSearchUrl)$('videoSearchUrl').dataset.userEdited='1';$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks();updateVideoSelectionStatus()}
-function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
-$('saveDraft').onclick=saveDraft;
-$('loadDraft').onclick=()=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(!list.length)return alert('No hay borradores guardados.');setData(list[0].data);alert('Se recuperó el último borrador.')}
-function readSavedDrafts(){try{const x=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
-function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function savedFilename(x,ext){return ((x.id||'adoracion-familia')+'-'+(x.topic||'borrador').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')).slice(0,100)+'.'+ext}
-function renderSaved(){
- const drafts=readSavedDrafts(),pubs=readSavedPublications();
- const pubHtml=pubs.map((x,i)=>`<div class="hint"><b>PUBLICACIÓN · ${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="openSavedPublication(${i})">Abrir</button><button class="alt" onclick="exportPublicationJSON(${i})">JSON</button><button class="alt" onclick="exportPublicationPDF(${i})">PDF</button><button class="alt" onclick="exportPublicationDOCX(${i})">DOCX</button><button class="gold" onclick="downloadSavedPublication(${i})">HTML Blogger</button></div></div>`).join('');
- const draftHtml=drafts.map((x,i)=>`<div class="hint"><b>BORRADOR · ${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button class="gold" onclick="exportSavedBloggerHTML(${i})">HTML Blogger</button></div></div>`).join('');
- $('savedList').innerHTML=(pubHtml||draftHtml)?'<h3>Publicaciones guardadas</h3>'+(pubHtml||'<p class="muted">Todavía no hay publicaciones guardadas.</p>')+'<h3>Borradores guardados</h3>'+(draftHtml||'<p class="muted">Todavía no hay borradores guardados.</p>'):'Todavía no hay publicaciones ni borradores guardados.';
-}
-window.loadSaved=i=>{let list=readSavedDrafts();if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}};
-window.exportSavedJSON=i=>{
- const x=readSavedDrafts()[i];if(!x)return;
- downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));
-};
-window.exportSavedBloggerHTML=i=>{
- const x=readSavedDrafts()[i];if(!x)return;
- if(!x.data){alert('Este borrador no contiene los datos necesarios.');return;}
- const current=getData();
- try{
-   setData(x.data);
-   generate();
-   if(!latestHTML){alert('No se pudo generar la publicación HTML.');return;}
-   downloadBlob(new Blob([latestHTML],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));
- }finally{
-   setData(current);
- }
-};
-function buildSavedHTML(x){
- const d=x.data||{},val=k=>esc(d[k]||'');
- const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
+n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
  return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(x.topic)}</title><style>body{font:16px/1.6 Arial;max-width:850px;margin:35px auto;padding:0 20px;color:#263746}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:5px}</style><body><p>${esc(x.id)} · ${esc(x.date||'')}</p><h1>${esc(x.topic)}</h1><p><b>Objetivo:</b> ${val('objective')}</p>${sections}<h2>Conclusión</h2><p>${val('conclusion')}</p><h2>Video</h2><p>${val('videoTitle')}</p><p>${val('videoUrl')}</p><h2>Referencias</h2><p>${val('pub1')} ${val('puburl1')}</p><p>${val('pub2')} ${val('puburl2')}</p><p>${val('extraRefs')}</p><p>${val('researchNotes')}</p></body></html>`;
 }
 window.exportSavedPDF=i=>{
