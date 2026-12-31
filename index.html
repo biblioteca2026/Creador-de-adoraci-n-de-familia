@@ -41,7 +41,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="shell">
 <div class="layout">
 <nav>
- <a href="#config">1. Tema y fecha</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#adminTemas">6. Administrar temas</a><a href="#guardados">Temas guardados</a>
+ <a href="#config">1. Tema y fecha</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#adminTemas">6. Administrar temas</a><a href="#backup">7. Respaldo completo</a><a href="#guardados">Temas guardados</a>
 </nav>
 <main>
 <section class="panel" id="config">
@@ -185,6 +185,21 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div id="themeAdminList"></div>
 </section>
 
+<section class="panel" id="backup">
+<h2>7. Respaldo completo de datos</h2>
+<p class="muted">Exporta o restaura publicaciones, borradores, temas e imágenes semanales de este navegador. El respaldo no modifica tus datos hasta que confirmes la importación.</p>
+<h3>Exportar</h3>
+<div class="actions">
+<button type="button" id="backupExportJSON">Exportar todos los datos · JSON</button>
+<button type="button" class="alt" id="backupExportHTML">Exportar todos los datos · HTML</button>
+</div>
+<h3>Importar</h3>
+<label for="backupImportFile">Seleccionar archivo de respaldo (.json o .html)</label>
+<input type="file" id="backupImportFile" accept=".json,.html,.htm,application/json,text/html">
+<div class="actions"><button type="button" id="backupImportButton">Importar respaldo seleccionado</button></div>
+<p class="muted" id="backupStatus" aria-live="polite">Recomendación: exporta primero un respaldo antes de importar.</p>
+</section>
+
 <section class="panel" id="guardados">
 <h2>Temas, publicaciones y borradores guardados</h2>
 <p class="muted">Las publicaciones finales y los borradores se conservan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
@@ -303,7 +318,7 @@ window.exportSavedDOCX=async i=>{
 const DRAFTS_STORAGE_KEY='af_drafts_v2';
 function getData(){
  const data={};
- document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{data[el.id]=el.value;});
+ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{if(el.type!=='file')data[el.id]=el.value;});
  data.actualTopic=selectedTopic();
  return data;
 }
@@ -406,6 +421,98 @@ $('generate').onclick=generate;
 $('printPdf').onclick=()=>{if(!$('preview').innerHTML.trim()||$('preview').textContent.includes('Aquí aparecerá la vista previa')){alert('Primero pulsa «Generar publicación».');return;}window.print();};
 $('copy').onclick=async()=>{if(!latestHTML)generate();try{await navigator.clipboard.writeText(latestHTML);alert('HTML copiado. Pégalo en Blogger en Vista HTML.')}catch(e){$('output').select();document.execCommand('copy');alert('HTML copiado.')}};
 $('download').onclick=()=>{if(!latestHTML)generate();let blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pubId().toLowerCase()+'.html');a.click();URL.revokeObjectURL(a.href)};
+
+
+/* Respaldo completo: compatible con las claves de almacenamiento existentes. */
+const BACKUP_KEYS={publications:'af_publications_v1',drafts:'af_drafts_v2',themes:'af_family_themes_v1',weeklyImages:'af_weekly_images_v1'};
+function collectFullBackup(){
+ const currentFields=getData();
+ const weekly={};
+ for(let i=1;i<=5;i++){const el=$('weeklyImage'+i);if(el)weekly['weeklyImage'+i]=el.value||'';}
+ const legacyWeekly={};
+ try{Object.assign(legacyWeekly,JSON.parse(localStorage.getItem(BACKUP_KEYS.weeklyImages)||'{}'));}catch(e){}
+ Object.assign(legacyWeekly,weekly);
+ return {format:'adoracion-en-familia-full-backup',version:1,createdAt:new Date().toISOString(),application:'Creador de Adoración en Familia',storage:{
+  publications:readSavedPublications(),drafts:readSavedDrafts(),themes:Array.isArray(familyThemes)?familyThemes:[],weeklyImages:legacyWeekly
+ },currentForm:currentFields};
+}
+function backupDownload(content,mime,name){
+ const blob=new Blob([content],{type:mime+';charset=utf-8'});downloadBlob(blob,name);
+}
+function exportFullJSON(){
+ const data=collectFullBackup();
+ backupDownload(JSON.stringify(data,null,2),'application/json','adoracion-en-familia-respaldo-completo.json');
+ $('backupStatus').textContent='Respaldo JSON exportado correctamente.';
+}
+function exportFullHTML(){
+ const data=collectFullBackup();
+ const payload=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+ const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Respaldo completo · Adoración en Familia</title></head><body><h1>Respaldo completo · Adoración en Familia</h1><p>Archivo de respaldo generado el '+esc(data.createdAt)+'</p><p>Para restaurar: selecciona este archivo desde la sección Respaldo completo de datos.</p><script type="application/json" id="af-full-backup">'+payload+'</script></body></html>';
+ backupDownload(html,'text/html','adoracion-en-familia-respaldo-completo.html');
+ $('backupStatus').textContent='Respaldo HTML exportado correctamente.';
+}
+function parseBackupText(text,fileName){
+ const trimmed=text.trim();
+ if(/^</.test(trimmed)){
+  const doc=new DOMParser().parseFromString(trimmed,'text/html');
+  const node=doc.getElementById('af-full-backup');
+  if(!node)throw new Error('Este HTML no es un respaldo completo generado por la aplicación.');
+  return JSON.parse(node.textContent||'{}');
+ }
+ return JSON.parse(trimmed);
+}
+function validateBackup(data){
+ if(!data||data.format!=='adoracion-en-familia-full-backup'||!data.storage)throw new Error('El archivo no tiene el formato de respaldo completo esperado.');
+ const st=data.storage;
+ if(!Array.isArray(st.publications)||!Array.isArray(st.drafts)||!Array.isArray(st.themes)||!st.weeklyImages||typeof st.weeklyImages!=='object')throw new Error('El respaldo está incompleto o tiene una estructura inválida.');
+ return data;
+}
+function applyBackup(data){
+ const st=data.storage;
+ /* Guardar primero el formulario actual como respaldo de seguridad temporal. */
+ const before={};
+ Object.values(BACKUP_KEYS).forEach(k=>before[k]=localStorage.getItem(k));
+ try{
+  localStorage.setItem(BACKUP_KEYS.publications,JSON.stringify(st.publications));
+  localStorage.setItem(BACKUP_KEYS.drafts,JSON.stringify(st.drafts));
+  localStorage.setItem(BACKUP_KEYS.themes,JSON.stringify(st.themes));
+  localStorage.setItem(BACKUP_KEYS.weeklyImages,JSON.stringify(st.weeklyImages));
+  familyThemes=st.themes.slice();
+  saveFamilyThemes(false);
+  for(let i=1;i<=5;i++){const el=$('weeklyImage'+i);if(el)el.value=st.weeklyImages['weeklyImage'+i]||'';}
+  if($('saveWeeklyImages'))$('saveWeeklyImages').click();
+  renderSavedPublications();renderSaved();
+  if(data.currentForm&&typeof data.currentForm==='object'){
+   Object.entries(data.currentForm).forEach(([id,value])=>{
+    const el=$(id);if(el&&'value'in el&&typeof value!=='object')el.value=value??'';
+   });
+   updateWeeklyId();updateLinks();if(typeof generate==='function')generate();
+  }
+ }catch(error){
+  Object.entries(before).forEach(([k,v])=>{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);});
+  throw error;
+ }
+}
+function importFullBackup(){
+ const file=$('backupImportFile').files[0];
+ if(!file){$('backupStatus').textContent='Selecciona primero un archivo JSON o HTML.';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=validateBackup(parseBackupText(String(reader.result||''),file.name));
+   const summary='Se importarán '+data.storage.publications.length+' publicaciones, '+data.storage.drafts.length+' borradores, '+data.storage.themes.length+' temas e imágenes semanales. Los datos actuales serán reemplazados. ¿Continuar?';
+   if(!confirm(summary))return;
+   applyBackup(data);
+   $('backupStatus').textContent='Respaldo importado correctamente. Se restauraron publicaciones, borradores, temas e imágenes.';
+   alert('Respaldo completo importado correctamente.');
+  }catch(error){console.error(error);$('backupStatus').textContent='No se pudo importar: '+error.message;alert('Error al importar el respaldo: '+error.message);}
+ };
+ reader.onerror=()=>$('backupStatus').textContent='No se pudo leer el archivo seleccionado.';
+ reader.readAsText(file,'UTF-8');
+}
+$('backupExportJSON').onclick=exportFullJSON;
+$('backupExportHTML').onclick=exportFullHTML;
+$('backupImportButton').onclick=importFullBackup;
 
 function readSavedPublications(){try{const x=JSON.parse(localStorage.getItem('af_publications_v1')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function renderSavedPublications(){
