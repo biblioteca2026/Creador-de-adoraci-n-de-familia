@@ -70,6 +70,11 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <h2>2. Investigar en JW.ORG y WOL</h2>
 <p>Usa estas búsquedas para localizar material relacionado con el tema. Se abren en pestañas nuevas. Lee el contexto original y después registra aquí las referencias que decidas utilizar.</p>
 <div class="actions"><a class="linkbtn" id="jwSearch" target="_blank" rel="noopener">Buscar el tema en JW.ORG</a><a class="linkbtn" id="wolSearch" target="_blank" rel="noopener">Buscar el tema en WOL</a><a class="linkbtn alt" href="https://www.jw.org/es/" target="_blank" rel="noopener">Abrir JW.ORG</a><a class="linkbtn alt" href="https://wol.jw.org/es/wol/h/r4/lp-s" target="_blank" rel="noopener">Abrir WOL</a></div>
+<label for="wolResearchUrl">URL de WOL (pega el enlace de la publicación o búsqueda)</label>
+<div class="row">
+<div><input id="wolResearchUrl" type="url" placeholder="https://wol.jw.org/es/wol/..."></div>
+<div><button type="button" id="openWolResearch">Abrir URL de WOL</button></div>
+</div>
 <div class="hint"><b>Importante:</b> esta aplicación facilita búsquedas y organiza las fuentes que selecciones. No extrae automáticamente el contenido de JW.ORG/WOL ni inventa resultados. Copia los datos bibliográficos y enlaces después de comprobarlos en la fuente oficial.</div>
 <label for="researchNotes">Notas de investigación / ideas principales encontradas</label><textarea id="researchNotes" placeholder="Resume con tus propias palabras las ideas de las publicaciones consultadas..."></textarea>
 </section>
@@ -117,8 +122,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 
 <section class="panel" id="recursos">
 <h2>4. Videos y publicaciones seleccionadas</h2>
-<div class="hint"><b>Buscar videos oficiales relacionados con el tema:</b> abre una búsqueda específica en JW.ORG. Revisa los resultados, confirma que el video sea oficial y que su contenido trate realmente el tema. Después copia el título y el enlace del video seleccionado en los campos de abajo.</div>
-<div class="actions"><a class="linkbtn" id="jwVideoSearch" target="_blank" rel="noopener">Buscar videos del tema en JW.ORG</a><a class="linkbtn alt" href="https://www.jw.org/es/biblioteca/videos/" target="_blank" rel="noopener">Abrir biblioteca de videos</a></div>
+<div class="hint"><b>Búsqueda automática por tema:</b> al seleccionar o cambiar el tema en la sección 1, se prepara una búsqueda de JW.ORG filtrada para mostrar videos relacionados. También se actualizan las sugerencias disponibles en esta sección. Abre los resultados oficiales, elige un video y comprueba que realmente corresponda al tema.</div>
+<div class="actions"><a class="linkbtn" id="jwVideoSearch" target="_blank" rel="noopener">Ver resultados de videos del tema en JW.ORG</a><a class="linkbtn alt" href="https://www.jw.org/es/biblioteca/videos/" target="_blank" rel="noopener">Abrir biblioteca de videos</a></div>
 <p class="muted" id="videoSearchHint">La búsqueda se actualizará automáticamente cuando cambies el tema.</p>
 <label for="videoSearchUrl">URL de búsqueda de videos en JW.ORG (puedes modificarla)</label>
 <div class="row">
@@ -126,8 +131,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div><button type="button" id="openVideoSearch">Abrir esta búsqueda en JW.ORG</button></div>
 </div>
 
-<div class="actions"><button type="button" id="recommendVideos">Generar videos oficiales relacionados</button></div>
-<div id="videoRecommendations" class="hint" aria-live="polite">Selecciona un tema y pulsa «Generar videos oficiales relacionados» para ver sugerencias.</div>
+<div class="actions"><button type="button" id="recommendVideos">Actualizar sugerencias para este tema</button></div>
+<div id="videoRecommendations" class="hint" aria-live="polite">Las sugerencias se actualizarán al elegir un tema.</div>
 
 <p class="muted">Añade solo recursos oficiales que hayas comprobado y que realmente se relacionen con el tema.</p>
 <div class="refgrid">
@@ -189,21 +194,27 @@ function pubId(){return 'AF-'+(idDate()?idDate().split('-').join('-'):'AAAA-MM-D
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s){try{let u=new URL(s);return ['https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function updateLinks(){
- const t=selectedTopic();const q=encodeURIComponent(t);
+ const t=selectedTopic(),q=encodeURIComponent(t);
  $('jwSearch').href='https://www.jw.org/es/search/?q='+q;
- $('wolSearch').href='https://wol.jw.org/es/wol/s/r4/lp-s?q='+q;
- $('jwVideoSearch').href='https://www.jw.org/es/search/?q='+encodeURIComponent(t+' video');
- if(!$('videoSearchUrl').dataset.userEdited || !$('videoSearchUrl').value){$('videoSearchUrl').value=$('jwVideoSearch').href;}
- $('videoSearchHint').textContent='Búsqueda preparada: '+t+' · video. Comprueba el título, contenido y enlace en JW.ORG.';
+ const wolAuto='https://wol.jw.org/es/wol/s/r4/lp-s?q='+q;
+ $('wolSearch').href=wolAuto;
+ if(!$('wolResearchUrl').dataset.userEdited||!$('wolResearchUrl').value)$('wolResearchUrl').value=wolAuto;
+ const videoAuto='https://www.jw.org/es/b%C3%BAsquedas/?q='+q+'&s=60';
+ $('jwVideoSearch').href=videoAuto;
+ if(!$('videoSearchUrl').dataset.userEdited||!$('videoSearchUrl').value){$('videoSearchUrl').value=videoAuto;}
+ $('videoSearchHint').textContent='Búsqueda preparada automáticamente para: '+t+'. El enlace aplica el filtro Videos de JW.ORG.';
  $('idPreview').textContent='Identificador: '+pubId();
 }
-$('topic').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()});
-$('customTopic').addEventListener('input',updateLinks);$('date').addEventListener('change',updateLinks);
+$('topic').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks();renderVideoRecommendations();});
+$('customTopic').addEventListener('input',()=>{updateLinks();renderVideoRecommendations();});
+$('date').addEventListener('change',updateLinks);
 $('videoSearchUrl').addEventListener('input',()=>{$('videoSearchUrl').dataset.userEdited='1';});
-$('openVideoSearch').addEventListener('click',()=>{const u=safeUrl($('videoSearchUrl').value);if(!u){alert('Introduce una URL válida de JW.ORG.');return;}window.open(u,'_blank','noopener');});
+$('wolResearchUrl').addEventListener('input',()=>{$('wolResearchUrl').dataset.userEdited='1';});
+$('openWolResearch').addEventListener('click',()=>{const u=safeUrl($('wolResearchUrl').value);if(!u){alert('Introduce una URL válida de wol.jw.org.');return;}try{if(new URL(u).hostname!=='wol.jw.org'){alert('La URL debe pertenecer a wol.jw.org.');return;}}catch(e){alert('Introduce una URL válida de WOL.');return;}window.open(u,'_blank','noopener');});
+$('openVideoSearch').addEventListener('click',()=>{const u=safeUrl($('videoSearchUrl').value);if(!u){alert('Introduce una URL válida de JW.ORG.');return;}try{if(!['jw.org','www.jw.org'].includes(new URL(u).hostname)){alert('La URL debe pertenecer a JW.ORG.');return;}}catch(e){alert('Introduce una URL válida de JW.ORG.');return;}window.open(u,'_blank','noopener');});
 
-function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','articleJwUrl','articleWolUrl','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','part4','time4','texts4','body4','part5','time5','texts5','body5','conclusion','videoSearchUrl','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
-function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()}
+function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','articleJwUrl','articleWolUrl','wolResearchUrl','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','part4','time4','texts4','body4','part5','time5','texts5','body5','conclusion','videoSearchUrl','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
+function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});if(d.wolResearchUrl)$('wolResearchUrl').dataset.userEdited='1';if(d.videoSearchUrl)$('videoSearchUrl').dataset.userEdited='1';$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()}
 function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
 $('saveDraft').onclick=saveDraft;
 $('loadDraft').onclick=()=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(!list.length)return alert('No hay borradores guardados.');setData(list[0].data);alert('Se recuperó el último borrador.')}
