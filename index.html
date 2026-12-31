@@ -202,7 +202,9 @@ $('customTopic').addEventListener('input',()=>{updateLinks();renderVideoRecommen
 $('date').addEventListener('change',updateLinks);
 $('videoSearchUrl').addEventListener('input',()=>{$('videoSearchUrl').dataset.userEdited='1';});
 $('wolResearchUrl').addEventListener('input',()=>{$('wolResearchUrl').dataset.userEdited='1';});
-n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
+function buildSavedHTML(x){
+ const d=x.data||{},val=k=>esc(d[k]||'');
+ const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
  return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(x.topic)}</title><style>body{font:16px/1.6 Arial;max-width:850px;margin:35px auto;padding:0 20px;color:#263746}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:5px}</style><body><p>${esc(x.id)} · ${esc(x.date||'')}</p><h1>${esc(x.topic)}</h1><p><b>Objetivo:</b> ${val('objective')}</p>${sections}<h2>Conclusión</h2><p>${val('conclusion')}</p><h2>Video</h2><p>${val('videoTitle')}</p><p>${val('videoUrl')}</p><h2>Referencias</h2><p>${val('pub1')} ${val('puburl1')}</p><p>${val('pub2')} ${val('puburl2')}</p><p>${val('extraRefs')}</p><p>${val('researchNotes')}</p></body></html>`;
 }
 window.exportSavedPDF=i=>{
