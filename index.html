@@ -83,11 +83,27 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div><label for="texts3">Textos bíblicos</label><input id="texts3" placeholder="Ej.: Filipenses 4:..."></div>
 </div>
 <label for="body3">Explicación y preguntas de la parte 3</label><textarea id="body3" placeholder="Escribe preguntas y una actividad familiar..."></textarea>
+
+<div class="three">
+<div><label for="part4">Parte 4 · Reflexión</label><input id="part4" value="¿Qué obstáculos debemos superar?"></div>
+<div><label for="time4">Tiempo</label><input id="time4" value="5 minutos"></div>
+<div><label for="texts4">Textos bíblicos</label><input id="texts4" placeholder="Referencias bíblicas"></div>
+</div>
+<label for="body4">Explicación y preguntas de la parte 4</label><textarea id="body4" placeholder="Analiza obstáculos, situaciones reales y cómo aplicar los principios bíblicos..."></textarea>
+<div class="three">
+<div><label for="part5">Parte 5 · Meta familiar</label><input id="part5" value="¿Qué haremos esta semana?"></div>
+<div><label for="time5">Tiempo</label><input id="time5" value="5 minutos"></div>
+<div><label for="texts5">Textos bíblicos</label><input id="texts5" placeholder="Referencias bíblicas"></div>
+</div>
+<label for="body5">Explicación y preguntas de la parte 5</label><textarea id="body5" placeholder="Prepara una meta familiar concreta, alcanzable y revisable..."></textarea>
 <label for="conclusion">Conclusión y meta familiar</label><textarea id="conclusion" placeholder="¿Qué meta concreta se propone la familia para esta semana?"></textarea>
 </section>
 
 <section class="panel" id="recursos">
 <h2>4. Videos y publicaciones seleccionadas</h2>
+<div class="hint"><b>Buscar videos oficiales relacionados con el tema:</b> abre una búsqueda específica en JW.ORG. Revisa los resultados, confirma que el video sea oficial y que su contenido trate realmente el tema. Después copia el título y el enlace del video seleccionado en los campos de abajo.</div>
+<div class="actions"><a class="linkbtn" id="jwVideoSearch" target="_blank" rel="noopener">Buscar videos del tema en JW.ORG</a><a class="linkbtn alt" href="https://www.jw.org/es/biblioteca/videos/" target="_blank" rel="noopener">Abrir biblioteca de videos</a></div>
+<p class="muted" id="videoSearchHint">La búsqueda se actualizará automáticamente cuando cambies el tema.</p>
 <p class="muted">Añade solo recursos oficiales que hayas comprobado y que realmente se relacionen con el tema.</p>
 <div class="refgrid">
 <div><label for="videoTitle">Título del video</label><input id="videoTitle" placeholder="Título exacto del video"></div>
@@ -132,11 +148,13 @@ function updateLinks(){
  const t=selectedTopic();const q=encodeURIComponent(t);
  $('jwSearch').href='https://www.jw.org/es/search/?q='+q;
  $('wolSearch').href='https://wol.jw.org/es/wol/s/r4/lp-s?q='+q;
+ $('jwVideoSearch').href='https://www.jw.org/es/search/?q='+encodeURIComponent(t+' video');
+ $('videoSearchHint').textContent='Búsqueda preparada: '+t+' · video. Comprueba el título, contenido y enlace en JW.ORG.';
  $('idPreview').textContent='Identificador: '+pubId();
 }
 $('topic').addEventListener('change',()=>{$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()});
 $('customTopic').addEventListener('input',updateLinks);$('date').addEventListener('change',updateLinks);
-function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','conclusion','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
+function getData(){let d={};['topic','customTopic','date','duration','audience','blogtitle','researchNotes','objective','part1','time1','texts1','body1','part2','time2','texts2','body2','part3','time3','texts3','body3','part4','time4','texts4','body4','part5','time5','texts5','body5','conclusion','videoTitle','videoUrl','videoQuestions','pub1','puburl1','pub2','puburl2','extraRefs'].forEach(k=>d[k]=$(k).value);d.actualTopic=selectedTopic();return d}
 function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$(k).value=d[k]});$('customWrap').classList.toggle('hidden',$('topic').value!=='custom');updateLinks()}
 function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
 $('saveDraft').onclick=saveDraft;
@@ -167,10 +185,12 @@ function generate(){
 <div class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</div>
 <h1>${esc(t)}</h1>
 <p class="af-objective"><b>Objetivo:</b> ${esc(d.objective)}</p>
-<h2>Programa</h2><ul><li>${esc(d.part1)} — ${esc(d.time1)}</li><li>${esc(d.part2)} — ${esc(d.time2)}</li><li>${esc(d.part3)} — ${esc(d.time3)}</li>${d.videoTitle?'<li>Video y conversación</li>':''}<li>Conclusión y meta familiar</li></ul>
+<h2>Programa</h2><ul><li>${esc(d.part1)} — ${esc(d.time1)}</li><li>${esc(d.part2)} — ${esc(d.time2)}</li><li>${esc(d.part3)} — ${esc(d.time3)}</li><li>${esc(d.part4)} — ${esc(d.time4)}</li><li>${esc(d.part5)} — ${esc(d.time5)}</li>${d.videoTitle?'<li>Video y conversación</li>':''}<li>Conclusión y meta familiar</li></ul>
 ${makeSection(d.part1,d.time1,d.texts1,d.body1)}
 ${makeSection(d.part2,d.time2,d.texts2,d.body2)}
 ${makeSection(d.part3,d.time3,d.texts3,d.body3)}
+${makeSection(d.part4,d.time4,d.texts4,d.body4)}
+${makeSection(d.part5,d.time5,d.texts5,d.body5)}
 ${video}
 <section><h2>Meta para esta semana</h2>${paragraphs(d.conclusion)}<p>Como familia, escojamos una acción concreta que podamos poner en práctica y revisar en nuestra próxima adoración.</p></section>
 ${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul></section>`:''}
@@ -249,12 +269,16 @@ function generateBiblicalContent(){
  const topic=selectedTopic();
  const plan=familyStudyPlans[topic];
  if(!plan){$('autoStatus').textContent='Este tema personalizado aún no tiene un esquema automático. Usa las búsquedas de JW.ORG y WOL para investigar y añade los textos y preguntas verificados.';return;}
- const ids=[['part1','time1','texts1','body1'],['part2','time2','texts2','body2'],['part3','time3','texts3','body3']];
- plan.forEach((item,i)=>{const row=ids[i];$(row[0]).value=item[0];$(row[1]).value='10 minutos';$(row[2]).value=item[1];$(row[3]).value=item[2];});
- $('autoStatus').textContent='Propuesta generada para «'+topic+'». Comprueba los textos en su contexto bíblico y adapta las preguntas a todos los miembros de la familia.';
+ const extended=plan.concat([
+ ['¿Qué obstáculos debemos superar?','Proverbios 4:23; Efesios 5:15, 16','¿Qué situaciones pueden dificultar que pongamos en práctica lo que aprendimos?\n¿Qué consejo bíblico nos ayudará a superar esos obstáculos?\n¿Cómo podemos apoyarnos como familia?'],
+ ['¿Qué haremos esta semana?','Santiago 1:22; Gálatas 6:9, 10','¿Qué acción concreta demuestra que aplicamos lo aprendido?\n¿Quién puede ayudarnos a cumplir nuestra meta?\n¿Cuándo revisaremos cómo nos fue?']
+ ]);
+ const ids=[['part1','time1','texts1','body1'],['part2','time2','texts2','body2'],['part3','time3','texts3','body3'],['part4','time4','texts4','body4'],['part5','time5','texts5','body5']];
+ extended.forEach((item,i)=>{const row=ids[i];$(row[0]).value=item[0];$(row[1]).value=i===4?'5 minutos':i===3?'5 minutos':'8 minutos';$(row[2]).value=item[1];$(row[3]).value=item[2];});
+ $('autoStatus').textContent='Propuesta generada para «'+topic+'» con cinco partes. Comprueba los textos en su contexto bíblico y adapta las preguntas a todos los miembros de la familia.';
 }
 $('autoBiblical').addEventListener('click',generateBiblicalContent);
-$('clearBiblical').addEventListener('click',()=>{['texts1','texts2','texts3','body1','body2','body3'].forEach(id=>$(id).value='');$('autoStatus').textContent='Se limpiaron los textos y preguntas.';});
+$('clearBiblical').addEventListener('click',()=>{['texts1','texts2','texts3','texts4','texts5','body1','body2','body3','body4','body5'].forEach(id=>$(id).value='');$('autoStatus').textContent='Se limpiaron los textos y preguntas.';});
 $('topic').addEventListener('change',()=>{if($('topic').value!=='custom')generateBiblicalContent();});
 
 $('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();
