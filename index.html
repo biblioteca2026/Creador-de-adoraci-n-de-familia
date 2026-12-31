@@ -276,6 +276,10 @@ function makeSection(title,time,texts,body){return `<section><h2>${esc(title)} <
 function paragraphs(s){return String(s||'').trim().split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 function generate(){
  const d=getData(),t=d.actualTopic;if(!t)return alert('Selecciona o escribe un tema.');
+ const safeVideoUrl=safeUrl(d.videoUrl);
+ if((String(d.videoTitle||'').trim()&&!safeVideoUrl)||(!String(d.videoTitle||'').trim()&&safeVideoUrl)){
+   alert('La selección del video está incompleta. En la sección 4, completa tanto el título como el enlace oficial. La publicación se generará indicando que falta completar el video.');
+ }
  const date=d.date?new Date(d.date+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'}):'Fecha por confirmar';
  const vid=safeUrl(d.videoUrl),u1=safeUrl(d.puburl1),u2=safeUrl(d.puburl2);
  let refs='';
@@ -286,8 +290,12 @@ function generate(){
  if(articleJw)refs+=`<li><a href="${articleJw}" target="_blank" rel="noopener">Artículo consultado en JW.ORG</a></li>`;
  if(articleWol)refs+=`<li><a href="${articleWol}" target="_blank" rel="noopener">Artículo consultado en WOL</a></li>`;
  if(d.extraRefs)refs+=paragraphs(d.extraRefs);
- const hasVideo=Boolean((d.videoTitle||'').trim()||vid||(d.videoQuestions||'').trim());
- const video=hasVideo?`<section class="af-video"><h2>Video para analizar</h2>${d.videoTitle?`<p><b>${esc(d.videoTitle)}</b></p>`:'<p><b>Video seleccionado</b></p>'}${vid?`<p><a href="${vid}" target="_blank" rel="noopener">▶ Ver el video seleccionado en JW.ORG</a></p>`:`<p class="af-video-warning">Falta agregar el enlace oficial del video.</p>`}${paragraphs(d.videoQuestions)}</section>`:'';
+ const videoTitle=String(d.videoTitle||'').trim();
+ const videoQuestions=String(d.videoQuestions||'').trim();
+ const hasSelectedVideo=Boolean(videoTitle&&vid);
+ const hasVideoDetails=Boolean(videoTitle||vid||videoQuestions);
+ const hasVideoSearch=Boolean(safeUrl(d.videoSearchUrl));
+ const video=(hasSelectedVideo||hasVideoDetails||hasVideoSearch)?`<section class="af-video"><h2>Video para analizar</h2>${hasSelectedVideo?`<p><b>${esc(videoTitle)}</b></p><p><a href="${vid}" target="_blank" rel="noopener">▶ Ver el video seleccionado en JW.ORG</a></p>`:`<p class="af-video-warning"><b>Aún no se ha incorporado un video a esta publicación.</b> Abre la búsqueda oficial, elige un video y después copia su título y enlace en la sección 4 de la aplicación.</p>`}${paragraphs(videoQuestions)}${!hasSelectedVideo&&hasVideoSearch?`<p><a href="${safeUrl(d.videoSearchUrl)}" target="_blank" rel="noopener">Buscar videos relacionados en JW.ORG</a></p>`:''}</section>`:'';
  latestHTML=`<style>
 .af-post{font:16px/1.7 Arial,sans-serif;color:#263746;max-width:900px;margin:0 auto}
 .af-post h1{font-size:2em;line-height:1.2;color:#12334b;margin:12px 0}
@@ -308,7 +316,7 @@ ${makeSection(d.part3,d.time3,d.texts3,d.body3)}
 ${makeSection(d.part4,d.time4,d.texts4,d.body4)}
 ${makeSection(d.part5,d.time5,d.texts5,d.body5)}
 ${video}
-${safeUrl(d.videoSearchUrl)?`<p><a href="${safeUrl(d.videoSearchUrl)}" target="_blank" rel="noopener">Consultar búsqueda de videos en JW.ORG</a></p>`:''}
+
 <section><h2>Meta para esta semana</h2>${paragraphs(d.conclusion)}<p>Como familia, escojamos una acción concreta que podamos poner en práctica y revisar en nuestra próxima adoración.</p></section>
 ${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul></section>`:''}
 ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.researchNotes)}</section>`:''}
