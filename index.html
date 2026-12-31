@@ -104,6 +104,9 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="hint"><b>Buscar videos oficiales relacionados con el tema:</b> abre una búsqueda específica en JW.ORG. Revisa los resultados, confirma que el video sea oficial y que su contenido trate realmente el tema. Después copia el título y el enlace del video seleccionado en los campos de abajo.</div>
 <div class="actions"><a class="linkbtn" id="jwVideoSearch" target="_blank" rel="noopener">Buscar videos del tema en JW.ORG</a><a class="linkbtn alt" href="https://www.jw.org/es/biblioteca/videos/" target="_blank" rel="noopener">Abrir biblioteca de videos</a></div>
 <p class="muted" id="videoSearchHint">La búsqueda se actualizará automáticamente cuando cambies el tema.</p>
+<div class="actions"><button type="button" id="recommendVideos">Generar videos oficiales relacionados</button></div>
+<div id="videoRecommendations" class="hint" aria-live="polite">Selecciona un tema y pulsa «Generar videos oficiales relacionados» para ver sugerencias.</div>
+
 <p class="muted">Añade solo recursos oficiales que hayas comprobado y que realmente se relacionen con el tema.</p>
 <div class="refgrid">
 <div><label for="videoTitle">Título del video</label><input id="videoTitle" placeholder="Título exacto del video"></div>
@@ -279,8 +282,40 @@ function generateBiblicalContent(){
 }
 $('autoBiblical').addEventListener('click',generateBiblicalContent);
 $('clearBiblical').addEventListener('click',()=>{['texts1','texts2','texts3','texts4','texts5','body1','body2','body3','body4','body5'].forEach(id=>$(id).value='');$('autoStatus').textContent='Se limpiaron los textos y preguntas.';});
-$('topic').addEventListener('change',()=>{if($('topic').value!=='custom')generateBiblicalContent();});
+$('topic').addEventListener('change',()=>{if($('topic').value!=='custom')generateBiblicalContent();renderVideoRecommendations();});
 
-$('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();
+
+const officialVideoSuggestions = {
+"Cómo fortalecer nuestra espiritualidad":[
+{title:"Mejore su estudio personal",duration:"5:22",url:"https://www.jw.org/es/biblioteca/videos/?item=pub-lffv_601_VIDEO&appLanguage=S",reason:"Está incluido en la sección «Siga creciendo espiritualmente» del curso Disfrute de la vida para siempre.",questions:"¿Qué sugerencias del video podríamos poner en práctica?\n¿Qué tema nos gustaría estudiar en familia?\n¿Cómo fortalece el estudio nuestra amistad con Jehová?"},
+{title:"La adoración en familia: los obstáculos y los beneficios",duration:"8:04",url:"https://www.jw.org/es/biblioteca/videos/?item=pub-lffv_501_VIDEO&appLanguage=S",reason:"Está incluido en la multimedia de la lección «Cómo puede tener una familia feliz (parte 2)» y trata directamente la adoración familiar.",questions:"¿Qué obstáculos pueden impedir que tengamos la adoración en familia?\n¿Qué beneficios recibimos al hacerlo con regularidad?\n¿Qué ajuste práctico podemos hacer en nuestro horario?"},
+{title:"Fortalece tu amistad con Jehová",duration:"1:11",url:"https://wol.jw.org/es/wol/d/r4/lp-s/1102021322",reason:"Video incluido en la multimedia de la lección 23 del curso Disfrute de la vida para siempre.",questions:"¿Qué pasos ayudan a fortalecer la amistad con Jehová?\n¿Qué meta espiritual nos gustaría alcanzar?\n¿Cómo puede la familia apoyarse para acercarse a Jehová?"}
+],
+"Cómo tener una buena rutina espiritual":[
+{title:"Mejore su estudio personal",duration:"5:22",url:"https://www.jw.org/es/biblioteca/videos/?item=pub-lffv_601_VIDEO&appLanguage=S",reason:"Video de la sección «Siga creciendo espiritualmente».",questions:"¿Qué sugerencias para estudiar podemos aplicar?\n¿Cuándo podemos reservar tiempo para el estudio personal?"},
+{title:"La adoración en familia: los obstáculos y los beneficios",duration:"8:04",url:"https://www.jw.org/es/biblioteca/videos/?item=pub-lffv_501_VIDEO&appLanguage=S",reason:"Trata directamente la organización de la adoración familiar.",questions:"¿Qué obstáculo debemos superar?\n¿Qué cambio nos ayudará a ser constantes?"}
+],
+"Cómo mejorar la comunicación en la familia":[
+{title:"El amor y el respeto unen a las familias",duration:"3:08",url:"https://www.jw.org/es/biblioteca/libros/disfrute-vida-para-siempre/seccion-4/multimedia/",reason:"Video incluido en la multimedia de la sección sobre la familia y la forma de hablar.",questions:"¿Qué expresiones demuestran amor y respeto?\n¿Cómo podemos mejorar nuestra comunicación en casa?"}
+],
+"Cómo escoger buenas amistades":[
+{title:"¿Qué es un amigo verdadero?",duration:"4:14",url:"https://www.jw.org/es/biblioteca/libros/disfrute-vida-para-siempre/seccion-4/multimedia/",reason:"Video incluido en el apartado «Elija bien a sus amigos».",questions:"¿Qué cualidades hacen que alguien sea un buen amigo?\n¿Cómo podemos ser amigos que animen a otros a acercarse a Jehová?"},
+{title:"Hay amigos donde menos te lo esperas",duration:"5:06",url:"https://www.jw.org/es/biblioteca/libros/disfrute-vida-para-siempre/seccion-4/multimedia/",reason:"Video incluido en el apartado «Elija bien a sus amigos».",questions:"¿Qué aprendemos sobre elegir amistades?\n¿Cómo podemos ampliar nuestro círculo de buenas amistades?"}
+]
+};
+function renderVideoRecommendations(){
+ const topic=selectedTopic(), list=officialVideoSuggestions[topic]||[], box=$('videoRecommendations');
+ if(!list.length){box.innerHTML='<b>No hay videos preseleccionados para este tema.</b><p>Usa la búsqueda en JW.ORG y comprueba que el contenido del video corresponda realmente al tema antes de añadirlo.</p>';return;}
+ box.innerHTML='<b>Videos oficiales sugeridos para: '+esc(topic)+'</b><p class="muted">Selecciona un video para completar automáticamente el título, enlace y preguntas.</p>'+list.map((v,i)=>'<div style="background:#fff;border:1px solid #dce5eb;border-radius:8px;padding:12px;margin:10px 0"><b>'+esc(v.title)+'</b> <span class="tag">'+esc(v.duration)+'</span><p>'+esc(v.reason)+'</p><p><a href="'+v.url+'" target="_blank" rel="noopener">Abrir página oficial</a></p><p><b>Preguntas:</b><br>'+esc(v.questions).replace(/\n/g,'<br>')+'</p><button type="button" onclick="chooseOfficialVideo('+i+')">Usar este video</button></div>').join('');
+}
+window.chooseOfficialVideo=function(i){
+ const v=(officialVideoSuggestions[selectedTopic()]||[])[i];if(!v)return;
+ $('videoTitle').value=v.title;$('videoUrl').value=v.url;$('videoQuestions').value=v.questions;
+ $('videoSearchHint').textContent='Video seleccionado: '+v.title+' ('+v.duration+'). Revisa la página oficial antes de publicar.';
+ $('videoTitle').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+$('recommendVideos').addEventListener('click',renderVideoRecommendations);
+$('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();renderVideoRecommendations();
 </script>
 </body></html>
