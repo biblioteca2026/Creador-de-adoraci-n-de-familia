@@ -43,6 +43,42 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:18px}
  <button onclick="copyBlogger()">Copiar HTML para Blogger</button>
 </div>
 
+<section class="card" id="selector-tema">
+<h2>Elegir el tema de esta semana</h2>
+<p class="lead">Cada semana puedes preparar una adoración diferente. Selecciona una sugerencia o escribe tu propio tema. La selección se usará como título y como punto de partida para la investigación.</p>
+<label for="temaSemana"><b>Tema semanal</b></label>
+<select id="temaSemana" style="width:100%;padding:12px;border:1px solid #b9c8d3;border-radius:8px;font-size:1rem;margin:8px 0">
+<option value="Cómo fortalecer nuestra espiritualidad">Cómo fortalecer nuestra espiritualidad</option>
+<option value="Cómo mejorar la comunicación en la familia">Cómo mejorar la comunicación en la familia</option>
+<option value="Cómo confiar más en Jehová">Cómo confiar más en Jehová</option>
+<option value="Cómo vencer la ansiedad y las preocupaciones">Cómo vencer la ansiedad y las preocupaciones</option>
+<option value="Cómo tomar buenas decisiones">Cómo tomar buenas decisiones</option>
+<option value="Cómo escoger buenas amistades">Cómo escoger buenas amistades</option>
+<option value="Cómo usar sabiamente el teléfono y las redes sociales">Cómo usar sabiamente el teléfono y las redes sociales</option>
+<option value="Cómo fortalecer la fe de nuestros hijos">Cómo fortalecer la fe de nuestros hijos</option>
+<option value="Cómo cultivar la gratitud">Cómo cultivar la gratitud</option>
+<option value="Cómo imitar la humildad de Jesús">Cómo imitar la humildad de Jesús</option>
+<option value="Cómo perdonar y mantener la paz familiar">Cómo perdonar y mantener la paz familiar</option>
+<option value="Cómo mantenernos leales a Jehová bajo presión">Cómo mantenernos leales a Jehová bajo presión</option>
+<option value="Cómo prepararnos para las reuniones">Cómo prepararnos para las reuniones</option>
+<option value="Cómo demostrar amor a los demás">Cómo demostrar amor a los demás</option>
+<option value="Cómo tener una buena rutina espiritual">Cómo tener una buena rutina espiritual</option>
+<option value="__custom">Escribir otro tema...</option>
+</select>
+<input id="temaPersonalizado" type="text" placeholder="Escribe aquí el tema de esta semana" style="display:none;width:100%;padding:12px;border:1px solid #b9c8d3;border-radius:8px;font-size:1rem;margin:5px 0 10px">
+<div class="grid">
+<div><label for="fechaSemana"><b>Semana / fecha</b></label><input id="fechaSemana" type="date" style="width:100%;padding:11px;border:1px solid #b9c8d3;border-radius:8px;margin-top:7px"></div>
+<div><label for="duracionSemana"><b>Duración</b></label><select id="duracionSemana" style="width:100%;padding:11px;border:1px solid #b9c8d3;border-radius:8px;margin-top:7px"><option>45–60 minutos</option><option>30 minutos</option><option>60 minutos</option></select></div>
+</div>
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+<button type="button" onclick="aplicarTema()">Aplicar tema a esta adoración</button>
+<button type="button" class="alt" onclick="guardarTemaSemana()">Guardar en mi lista semanal</button>
+</div>
+<p id="estadoTema" class="small" aria-live="polite">Tema actual: Cómo fortalecer nuestra espiritualidad.</p>
+<div id="historialTemas" class="activity" style="display:none"></div>
+<p class="small">Nota: seleccionar un tema cambia el título y permite organizarlo en el historial. Para preparar el contenido bíblico específico de otro tema, usa la investigación en JW.ORG y WOL y sustituye las secciones de estudio, textos y videos por referencias verificadas para ese tema.</p>
+</section>
+
 <section class="card">
 <h2>Preparación para quien dirige</h2>
 <p class="lead">No se trata de dar un discurso, sino de conversar y descubrir juntos cómo acercarnos más a Jehová. Procuren que todos participen, incluidos los niños. Acepten respuestas sinceras y eviten que alguien se sienta examinado.</p>
@@ -172,6 +208,47 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:18px}
 <footer>Adoración en familia · Cómo fortalecer nuestra espiritualidad</footer>
 </main>
 <script>
+
+function temaElegido(){
+ const sel=document.getElementById('temaSemana');
+ return sel.value==='__custom' ? document.getElementById('temaPersonalizado').value.trim() : sel.value;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const sel=document.getElementById('temaSemana');
+ const custom=document.getElementById('temaPersonalizado');
+ sel.addEventListener('change',()=>{custom.style.display=sel.value==='__custom'?'block':'none';});
+ mostrarTemasGuardados();
+});
+function aplicarTema(){
+ const tema=temaElegido();
+ if(!tema){alert('Escribe o selecciona un tema.');return;}
+ document.querySelector('.hero h1').textContent=tema;
+ const desc=document.querySelector('.hero p');
+ desc.textContent='Adoración en familia: estudio bíblico, preguntas, actividades y aplicación práctica sobre '+tema.toLowerCase()+'.';
+ document.getElementById('estadoTema').textContent='Tema actual: '+tema+'. Recuerda verificar y adaptar los textos, publicaciones y videos para este tema.';
+}
+function guardarTemaSemana(){
+ const tema=temaElegido();
+ if(!tema){alert('Escribe o selecciona un tema.');return;}
+ const fecha=document.getElementById('fechaSemana').value || new Date().toISOString().slice(0,10);
+ const duracion=document.getElementById('duracionSemana').value;
+ let lista=[];
+ try{lista=JSON.parse(localStorage.getItem('adoracionFamiliaTemas_v1')||'[]')}catch(e){}
+ lista.unshift({tema,fecha,duracion});
+ lista=lista.slice(0,52);
+ localStorage.setItem('adoracionFamiliaTemas_v1',JSON.stringify(lista));
+ mostrarTemasGuardados();
+ document.getElementById('estadoTema').textContent='Guardado: '+tema+' ('+fecha+').';
+}
+function mostrarTemasGuardados(){
+ const box=document.getElementById('historialTemas'); if(!box)return;
+ let lista=[];try{lista=JSON.parse(localStorage.getItem('adoracionFamiliaTemas_v1')||'[]')}catch(e){}
+ if(!lista.length){box.style.display='none';return;}
+ box.style.display='block';
+ box.innerHTML='<b>Temas semanales guardados en este dispositivo</b><ul>'+lista.map(x=>'<li>'+escapeTema(x.fecha)+' — '+escapeTema(x.tema)+' ('+escapeTema(x.duracion)+')</li>').join('')+'</ul>';
+}
+function escapeTema(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function copyBlogger(){
  const main=document.querySelector('main').cloneNode(true);
  main.querySelector('.toolbar')?.remove();
