@@ -62,7 +62,13 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 </div>
 <div class="row"><div><label for="audience">Participantes</label><select id="audience"><option>Toda la familia</option><option>Adultos</option><option>Padres e hijos</option><option>Jóvenes</option></select></div><div><label for="blogtitle">Nombre del blog</label><input id="blogtitle" value="Adoración en Familia"></div></div>
 <div class="actions"><button id="saveDraft">Guardar borrador</button><button class="alt" id="loadDraft">Recuperar último borrador</button></div>
-<p class="muted" id="idPreview">Identificador: AF-AAAA-MM-DD</p>
+<div class="row" style="align-items:end">
+<div><p class="muted" id="idPreview">Identificador: AF-AAAA-MM-DD</p></div>
+<div><button type="button" class="alt" id="copyPubId">Copiar identificador</button></div>
+</div>
+<label for="weekIdentifier">Identificador semanal</label>
+<input id="weekIdentifier" placeholder="Ej.: Semana 1 | Febrero (05/02/27)">
+<p class="muted">Se propone automáticamente según la fecha elegida. Puedes modificarlo si lo necesitas.</p>
 </section>
 
 
@@ -188,6 +194,16 @@ let latestHTML='';
 function selectedTopic(){return $('topic').value==='custom'?$('customTopic').value.trim():$('topic').value}
 function idDate(){return $('date').value||''}
 function pubId(){return 'AF-'+(idDate()?idDate().split('-').join('-'):'AAAA-MM-DD')}
+function weeklyIdFromDate(value){
+ if(!value)return '';
+ const parts=value.split('-').map(Number),y=parts[0],m=parts[1],day=parts[2];
+ const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ return 'Semana '+Math.ceil(day/7)+' | '+(months[m-1]||'')+' ('+String(day).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+String(y).slice(-2)+')';
+}
+function updateWeeklyId(force=false){
+ const el=$('weekIdentifier');
+ if(el&&(force||!el.value.trim()))el.value=weeklyIdFromDate(idDate());
+}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s){try{let u=new URL(s);return ['https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function updateLinks(){
@@ -205,13 +221,22 @@ function updateLinks(){
  if(videoSearch&&(!videoSearch.dataset.userEdited||!videoSearch.value)) videoSearch.value=videoAuto;
  if(videoHint) videoHint.textContent='Búsqueda preparada automáticamente para: '+t+'. El enlace aplica el filtro Videos de JW.ORG.';
  if(idPreview) idPreview.textContent='Identificador: '+pubId();
+ updateWeeklyId();
 }
 const topicEl=$('topic');
 if(topicEl) topicEl.addEventListener('change',()=>{const customWrap=$('customWrap');if(customWrap)customWrap.classList.toggle('hidden',topicEl.value!=='custom');updateLinks();if(typeof renderVideoRecommendations==='function')renderVideoRecommendations();});
+const copyPubIdButton=$('copyPubId');
+if(copyPubIdButton)copyPubIdButton.addEventListener('click',async()=>{
+ const value=pubId();
+ try{await navigator.clipboard.writeText(value);}
+ catch(e){const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();}
+ copyPubIdButton.textContent='¡Copiado!';
+ setTimeout(()=>{copyPubIdButton.textContent='Copiar identificador';},1800);
+});
 const customTopicEl=$('customTopic');
 if(customTopicEl) customTopicEl.addEventListener('input',()=>{updateLinks();if(typeof renderVideoRecommendations==='function')renderVideoRecommendations();});
 const dateEl=$('date');
-if(dateEl) dateEl.addEventListener('change',updateLinks);
+if(dateEl) dateEl.addEventListener('change',()=>{updateLinks();updateWeeklyId(true);});
 const videoSearchInput=$('videoSearchUrl');
 if(videoSearchInput) videoSearchInput.addEventListener('input',()=>{videoSearchInput.dataset.userEdited='1';});
 const wolResearchInput=$('wolResearchUrl');
@@ -343,7 +368,7 @@ ${video}
 ${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul></section>`:''}
 ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.researchNotes)}</section>`:''}
 <p class="af-meta">Adoración en familia · ${esc(d.blogtitle)}</p>
-<p class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</p>
+<p class="af-meta">${esc(pubId())} · ${esc(d.weekIdentifier)} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</p>
 </article>`;
  $('output').value=latestHTML;$('preview').innerHTML=latestHTML;
 }
