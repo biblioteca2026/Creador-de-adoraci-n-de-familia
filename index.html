@@ -38,8 +38,9 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <main>
 <section class="panel" id="config">
 <h2>1. Tema y fecha de la adoración</h2>
-<div class="hint">Elige un tema nuevo cada semana o escribe uno propio. La fecha genera automáticamente el identificador de la publicación: <b>AF-AAAA-MM-DD<<select id="topic"><option value="">Cargando temas...</option><option value="custom">Escribir otro tema…</option></select>tom">Escribir otro tema…</option>
-</select>
+<div class="hint">Elige un tema nuevo cada semana o escribe uno propio. La fecha genera automáticamente el identificador de la publicación: <b>AF-AAAA-MM-DD</b></div>
+<label for="topic">Tema de la adoración</label>
+<select id="topic"><option value="">Cargando temas...</option><option value="custom">Escribir otro tema…</option></select>
 <div id="customWrap" class="hidden"><label for="customTopic">Tema personalizado</label><input id="customTopic" placeholder="Escribe el tema de esta semana"></div>
 <div class="row"><div><label for="date">Fecha de la adoración</label><input id="date" type="date"></div><div><label for="duration">Duración</label><select id="duration"><option>45–60 minutos</option><option>30 minutos</option><option>60 minutos</option></select></div></div>
 
