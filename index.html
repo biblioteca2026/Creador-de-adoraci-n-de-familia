@@ -30,7 +30,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
  @page{size:A4;margin:18mm}
 }
 </style>
-</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>\n</head>
 <body>
 <header>
  <div class="tag">Herramienta de preparación semanal</div>
@@ -173,7 +173,9 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="guardados">
 <h2>Temas y borradores guardados</h2>
 <p class="muted">Los borradores se guardan en este navegador. No se sincronizan automáticamente entre computadoras.</p>
+<div class="hint">Cada borrador puede exportarse por separado. JSON conserva todos los campos editables; PDF sirve para imprimir o compartir; DOCX permite seguir editando en Word.</div>
 <div id="savedList">Todavía no hay borradores guardados.</div>
+<p class="muted">Nota: el formato JWPUB es un paquete propio de publicaciones de JW Library. Esta aplicación no puede crear un archivo JWPUB auténtico; no se ofrecerá una descarga con esa extensión que pueda resultar incompatible o engañosa.</p>
 </section>
 </main></div>
 <footer>Preparador de Adoración en Familia · Investiga siempre en las fuentes oficiales y verifica las referencias antes de publicar.</footer>
@@ -205,8 +207,46 @@ function setData(d){Object.keys(d).forEach(k=>{if($(k)&&typeof d[k]==='string')$
 function saveDraft(){let d=getData();let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}list=list.filter(x=>x.id!==pubId());list.unshift({id:pubId(),topic:d.actualTopic,date:d.date,data:d});localStorage.setItem('af_drafts_v2',JSON.stringify(list.slice(0,52)));renderSaved();alert('Borrador guardado en este navegador.')}
 $('saveDraft').onclick=saveDraft;
 $('loadDraft').onclick=()=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(!list.length)return alert('No hay borradores guardados.');setData(list[0].data);alert('Se recuperó el último borrador.')}
-function renderSaved(){let list=[];try{list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]')}catch(e){}$('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><button class="alt" onclick="loadSaved(${i})">Abrir</button></div>`).join(''):'Todavía no hay borradores guardados.'}
-window.loadSaved=i=>{let list=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}}
+function readSavedDrafts(){try{const x=JSON.parse(localStorage.getItem('af_drafts_v2')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function savedFilename(x,ext){return ((x.id||'adoracion-familia')+'-'+(x.topic||'borrador').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')).slice(0,100)+'.'+ext}
+function renderSaved(){
+ let list=readSavedDrafts();
+ $('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button></div></div>`).join(''):'Todavía no hay borradores guardados.';
+}
+window.loadSaved=i=>{let list=readSavedDrafts();if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}};
+window.exportSavedJSON=i=>{
+ const x=readSavedDrafts()[i];if(!x)return;
+ downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));
+};
+function buildSavedHTML(x){
+ const d=x.data||{},val=k=>esc(d[k]||'');
+ const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(x.topic)}</title><style>body{font:16px/1.6 Arial;max-width:850px;margin:35px auto;padding:0 20px;color:#263746}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:5px}</style><body><p>${esc(x.id)} · ${esc(x.date||'')}</p><h1>${esc(x.topic)}</h1><p><b>Objetivo:</b> ${val('objective')}</p>${sections}<h2>Conclusión</h2><p>${val('conclusion')}</p><h2>Video</h2><p>${val('videoTitle')}</p><p>${val('videoUrl')}</p><h2>Referencias</h2><p>${val('pub1')} ${val('puburl1')}</p><p>${val('pub2')} ${val('puburl2')}</p><p>${val('extraRefs')}</p><p>${val('researchNotes')}</p></body></html>`;
+}
+window.exportSavedPDF=i=>{
+ const x=readSavedDrafts()[i];if(!x)return;
+ const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir el PDF.');return;}
+ w.document.open();w.document.write(buildSavedHTML(x)+'<script>window.onload=()=>window.print()<\\/script>');w.document.close();
+};
+window.exportSavedDOCX=async i=>{
+ const x=readSavedDrafts()[i];if(!x)return;
+ if(!window.JSZip){alert('No se pudo cargar el módulo DOCX. Comprueba tu conexión a internet y vuelve a intentarlo.');return;}
+ const d=x.data||{},xmlEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const p=(s,style='Normal')=>`<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEsc(s)}</w:t></w:r></w:p>`;
+ let body=p(x.topic||'Adoración en familia','Title')+p((x.id||'')+' · '+(x.date||''))+p('Objetivo: '+(d.objective||''));
+ for(let n=1;n<=5;n++){body+=p(d['part'+n]||'Parte '+n,'Heading1')+p('Tiempo: '+(d['time'+n]||''))+p('Textos bíblicos: '+(d['texts'+n]||''));String(d['body'+n]||'').split(/\\n+/).filter(Boolean).forEach(t=>body+=p(t));}
+ [['Conclusión',d.conclusion],['Video',d.videoTitle],['Enlace del video',d.videoUrl],['Publicación 1',d.pub1],['Enlace publicación 1',d.puburl1],['Publicación 2',d.pub2],['Enlace publicación 2',d.puburl2],['Referencias adicionales',d.extraRefs],['Notas de investigación',d.researchNotes]].forEach(([k,v])=>{if(v)body+=p(k,'Heading1')+p(v)});
+ const zip=new JSZip();
+ zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+ zip.folder('_rels').file('.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ const word=zip.folder('word');
+ word.file('document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`);
+ word.file('styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>');
+ word.folder('_rels').file('document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>');
+ const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ downloadBlob(blob,savedFilename(x,'docx'));
+};
 function makeSection(title,time,texts,body){return `<section><h2>${esc(title)} <small>— ${esc(time)}</small></h2>${texts?`<p class="af-bible"><b>Textos bíblicos:</b> ${esc(texts)}</p>`:''}${paragraphs(body)}</section>`}
 function paragraphs(s){return String(s||'').trim().split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 function generate(){
