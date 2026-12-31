@@ -217,46 +217,9 @@ if(videoSearchInput) videoSearchInput.addEventListener('input',()=>{videoSearchI
 const wolResearchInput=$('wolResearchUrl');
 if(wolResearchInput) wolResearchInput.addEventListener('input',()=>{wolResearchInput.dataset.userEdited='1';});
 function buildSavedHTML(x){
- // Prioridad: conservar exactamente el HTML generado y guardado.
- if(x && typeof x.html==='string' && x.html.trim()) return x.html;
- const d=x.data||{};
- if(typeof d.output==='string' && d.output.trim()) return d.output;
-
- const val=k=>String(d[k]||'');
- const safe=s=>esc(s);
- const link=(label,url)=>{
-   const u=safeUrl(url);
-   return u?`<p><a href="${esc(u)}" target="_blank" rel="noopener">${safe(label||u)}</a></p>`:
-     (label?`<p>${safe(label)}</p>`:'');
- };
- const sections=[1,2,3,4,5].map(n=>{
-   const body=String(d['body'+n]||'').trim();
-   return `<section><h2>${safe(d['part'+n]||('Parte '+n))}</h2>
-   <p><b>Tiempo:</b> ${safe(d['time'+n])}</p>
-   <p><b>Textos bíblicos:</b> ${safe(d['texts'+n])}</p>
-   ${body.split(/\n+/).filter(Boolean).map(p=>'<p>'+safe(p)+'</p>').join('')}</section>`;
- }).join('');
- const videoTitle=val('videoTitle'), videoUrl=val('videoUrl'), videoQuestions=val('videoQuestions');
- const video=(videoTitle||videoUrl||videoQuestions)?`<section><h2>Video para analizar</h2>
-   ${videoTitle?'<p><b>'+safe(videoTitle)+'</b></p>':''}${link('Ver el video',videoUrl)}
-   ${String(videoQuestions).split(/\n+/).filter(Boolean).map(p=>'<p>'+safe(p)+'</p>').join('')}</section>`:'';
- const refs=[
-   link(val('pub1'),val('puburl1')),link(val('pub2'),val('puburl2')),
-   link('Artículo consultado en JW.ORG',val('articleJwUrl')),
-   link('Artículo consultado en WOL',val('articleWolUrl'))
- ].join('');
- const extra=val('extraRefs')?'<p>'+safe(val('extraRefs')).replace(/\n/g,'</p><p>')+'</p>':'';
- const research=val('researchNotes')?'<section><h2>Notas de investigación</h2><p>'+safe(val('researchNotes')).replace(/\n/g,'</p><p>')+'</p></section>':'';
- const conclusion=val('conclusion')?'<p>'+safe(val('conclusion')).replace(/\n/g,'</p><p>')+'</p>':'';
- return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(x.topic||val('actualTopic')||'Adoración en familia')}</title>
- <style>body{font:16px/1.7 Arial,sans-serif;color:#263746;max-width:900px;margin:35px auto;padding:0 20px}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:6px;margin-top:26px}.meta,.objective{background:#f0f6f9;padding:12px;border-left:4px solid #24658a}</style></head><body>
- <p class="meta">${safe(x.id||'')} · ${safe(x.date||val('date'))} · ${safe(val('duration'))} · ${safe(val('audience'))}</p>
- <h1>${safe(x.topic||val('actualTopic')||'Adoración en familia')}</h1>
- <p class="objective"><b>Objetivo:</b> ${safe(val('objective'))}</p>
- <h2>Programa</h2><ol>${[1,2,3,4,5].map(n=>`<li>${safe(val('part'+n))} — ${safe(val('time'+n))}</li>`).join('')}</ol>
- ${sections}${video}<section><h2>Conclusión y meta familiar</h2>${conclusion}</section>
- ${refs||extra?'<section><h2>Publicaciones y referencias</h2>'+refs+extra+'</section>':''}${research}
- <p>Adoración en familia · ${safe(val('blogtitle'))}</p></body></html>`;
+ const d=x.data||{},val=k=>esc(d[k]||'');
+ const sections=[1,2,3,4,5].map(n=>`<section><h2>${val('part'+n)}</h2><p><b>Tiempo:</b> ${val('time'+n)}</p><p><b>Textos bíblicos:</b> ${val('texts'+n)}</p>${String(d['body'+n]||'').split(/\\n+/).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')}</section>`).join('');
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(x.topic)}</title><style>body{font:16px/1.6 Arial;max-width:850px;margin:35px auto;padding:0 20px;color:#263746}h1,h2{color:#12334b}h2{border-bottom:2px solid #d9ad55;padding-bottom:5px}</style><body><p>${esc(x.id)} · ${esc(x.date||'')}</p><h1>${esc(x.topic)}</h1><p><b>Objetivo:</b> ${val('objective')}</p>${sections}<h2>Conclusión</h2><p>${val('conclusion')}</p><h2>Video</h2><p>${val('videoTitle')}</p><p>${val('videoUrl')}</p><h2>Referencias</h2><p>${val('pub1')} ${val('puburl1')}</p><p>${val('pub2')} ${val('puburl2')}</p><p>${val('extraRefs')}</p><p>${val('researchNotes')}</p></body></html>`;
 }
 window.exportSavedPDF=i=>{
  const x=readSavedDrafts()[i];if(!x)return;
@@ -366,7 +329,6 @@ function generate(){
 .af-post li{margin:7px 0}.af-post a{color:#155d89}\n.af-post .af-video-warning{background:#fff5e5;border-left:4px solid #d9ad55;padding:10px}
 </style>
 <article class="af-post">
-<div class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</div>
 <h1>${esc(t)}</h1>
 <p class="af-objective"><b>Objetivo:</b> ${esc(d.objective)}</p>
 <h2>Programa</h2><ul><li>${esc(d.part1)} — ${esc(d.time1)}</li><li>${esc(d.part2)} — ${esc(d.time2)}</li><li>${esc(d.part3)} — ${esc(d.time3)}</li><li>${esc(d.part4)} — ${esc(d.time4)}</li><li>${esc(d.part5)} — ${esc(d.time5)}</li>${d.videoTitle?'<li>Video y conversación</li>':''}<li>Conclusión y meta familiar</li></ul>
@@ -381,6 +343,7 @@ ${video}
 ${refs?`<section><h2>Publicaciones y referencias consultadas</h2><ul>${refs}</ul></section>`:''}
 ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.researchNotes)}</section>`:''}
 <p class="af-meta">Adoración en familia · ${esc(d.blogtitle)}</p>
+<p class="af-meta">${esc(pubId())} · ${esc(date)} · ${esc(d.duration)} · ${esc(d.audience)}</p>
 </article>`;
  $('output').value=latestHTML;$('preview').innerHTML=latestHTML;
 }
