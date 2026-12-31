@@ -1,85 +1,198 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Publicador — Adoración en Familia</title>
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adoración en familia | Fortalezcamos nuestra espiritualidad</title>
+<meta name="description" content="Guía de adoración en familia de 45 a 60 minutos para fortalecer la espiritualidad con textos bíblicos, preguntas y videos oficiales.">
+<style>
+:root{--navy:#102a43;--blue:#1f5b82;--gold:#d5a84b;--ink:#243447;--muted:#62758a;--paper:#fff;--bg:#f2f6f9;--line:#dce5ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Arial,Helvetica,sans-serif}
+a{color:#145b86;text-decoration:underline;text-underline-offset:3px}a:hover{color:#0b3857}
+.hero{background:linear-gradient(135deg,#102a43,#1f5b82);color:white;padding:54px 20px 42px;text-align:center}
+.hero .eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:.78rem;color:#f2d58f;font-weight:bold}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:12px auto;max-width:850px}
+.hero p{max-width:720px;margin:12px auto;color:#e7eff5;font-size:1.08rem}
+.pills{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.pill{border:1px solid #ffffff66;border-radius:30px;padding:6px 13px;font-size:.88rem}
+.wrap{max-width:980px;margin:28px auto;padding:0 16px 55px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 18px}
+button{border:0;border-radius:8px;padding:11px 16px;background:var(--navy);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e3ebf1;color:var(--navy)}button:hover{filter:brightness(1.08)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);margin:18px 0;box-shadow:0 5px 20px #18344a0b}
+h2{color:var(--navy);font-size:1.55rem;line-height:1.25;margin:0 0 14px}
+h3{color:var(--blue);font-size:1.12rem;margin:20px 0 8px}
+.lead{font-size:1.08rem;color:#42576a}
+.schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.slot{background:#f4f8fb;border-left:4px solid var(--gold);padding:12px 14px;border-radius:7px}
+.slot b{display:block;color:var(--navy)}
+.scripture{background:#f4f8fb;border-left:4px solid var(--blue);padding:13px 16px;margin:12px 0;border-radius:7px}
+.question{margin:10px 0;padding-left:8px}
+.question strong{color:var(--navy)}
+.note{font-size:.92rem;color:var(--muted)}
+.video{border:1px solid var(--line);border-radius:10px;padding:15px;margin:12px 0}
+.video .duration{font-size:.85rem;color:var(--muted)}
+.answer{border:1px dashed #a9bac8;border-radius:8px;padding:10px 12px;margin-top:8px;color:#526679}
+details{margin:10px 0}summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+.checklist label{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.checklist input{margin-top:6px;accent-color:var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:20px}
+@media print{body{background:white}.hero{padding:25px}.toolbar{display:none}.card{box-shadow:none;break-inside:avoid}.wrap{max-width:100%;margin:0}.answer{border-color:#bbb}}
+</style>
 </head>
 <body>
-  <main class="container">
-    <header class="topbar">
-      <div>
-        <h1>Adoración en Familia → Blogger</h1>
-        <p class="muted">Genera HTML con <code>#af-inicio</code>, previsualiza y publica vía Blogger API v3.</p>
-      </div>
-      <button id="btn-auth" type="button">Conectar Google</button>
-    </header>
+<header class="hero">
+ <div class="eyebrow">Adoración en familia</div>
+ <h1>Fortalezcamos nuestra espiritualidad</h1>
+ <p>Acercarnos más a Jehová, fortalecer nuestra fe y ayudarnos unos a otros a mantener buenos hábitos espirituales.</p>
+ <div class="pills"><span class="pill">45–60 minutos</span><span class="pill">Lectura y análisis bíblico</span><span class="pill">Preguntas en familia</span></div>
+</header>
+<main class="wrap">
+ <div class="toolbar">
+  <button class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+  <button onclick="copiarContenido()">Copiar HTML para Blogger</button>
+ </div>
+ <section class="card">
+  <h2>Objetivo de esta adoración</h2>
+  <p class="lead">Identificar qué fortalece nuestra amistad con Jehová y escoger una acción concreta para mejorar nuestro estudio, oración, meditación y participación en las actividades espirituales.</p>
+  <p><b>Preparación:</b> Biblias, papel y lápiz. Si es posible, tengan listo un dispositivo para reproducir los videos oficiales. Adapten las preguntas a la edad y circunstancias de cada miembro de la familia.</p>
+  <div class="schedule">
+   <div class="slot"><b>5 min</b>Introducción y objetivo</div>
+   <div class="slot"><b>12 min</b>La Palabra de Dios y la meditación</div>
+   <div class="slot"><b>10 min</b>Oración y amistad con Jehová</div>
+   <div class="slot"><b>10–15 min</b>Video y conversación</div>
+   <div class="slot"><b>8–12 min</b>Hábitos y plan familiar</div>
+  </div>
+ </section>
 
-    <section class="card config-grid">
-      <label>
-        Client ID (OAuth 2.0)
-        <input id="client-id" type="text" placeholder="xxxx.apps.googleusercontent.com" />
-      </label>
-      <label>
-        Blog ID de Blogger
-        <input id="blog-id" type="text" placeholder="Ej. 1234567890123456789" />
-      </label>
-      <label>
-        Etiquetas (separadas por coma)
-        <input id="labels" type="text" value="Adoración en familia, Espiritualidad" />
-      </label>
-      <label class="checkbox-row">
-        <input id="is-draft" type="checkbox" checked />
-        Guardar como borrador primero
-      </label>
-    </section>
+ <section class="card">
+  <h2>1. ¿Qué significa ser espiritualmente fuerte? <span class="note">— 5 minutos</span></h2>
+  <p>La espiritualidad no se limita a conocer información bíblica. Implica cultivar una amistad real con Jehová, aprender a pensar como él y permitir que sus consejos influyan en nuestras decisiones.</p>
+  <div class="scripture"><b>Lean Santiago 4:8.</b><br>Fíjense en la invitación: “Acérquense a Dios”.</div>
+  <div class="question"><strong>Preguntas para conversar:</strong>
+   <ul><li>¿Qué nos enseña este texto sobre quién da el primer paso para acercarnos a Jehová?</li>
+   <li>¿De qué maneras podemos acercarnos a Jehová durante la semana?</li>
+   <li>¿Cómo notamos que nuestra amistad con él se está haciendo más fuerte?</li></ul>
+  </div>
+  <p><b>Idea clave:</b> La amistad con Jehová se fortalece cuando hacemos cosas que nos acercan a él de manera constante, no solo cuando tenemos un problema.</p>
+ </section>
 
-    <section class="grid-2">
-      <form id="editor-form" class="card">
-        <h2>Contenido de la sesión</h2>
-        <label>
-          Título de la entrada
-          <input id="title" type="text" required value="Cómo fortalecer nuestra espiritualidad en tiempos exigentes" />
-        </label>
-        <label>
-          Duración sugerida
-          <input id="duration" type="text" value="45–60 minutos" />
-        </label>
-        <label>
-          Textos bíblicos (uno por línea)
-          <textarea id="verses" rows="4">Efesios 4:23, 24 — Renovación de la mente
-1 Corintios 2:14–16 — Discernimiento espiritual
-Mateo 6:22, 23, 33 — Ojo sencillo y Reino</textarea>
-        </label>
-        <label>
-          Preguntas de análisis (una por línea)
-          <textarea id="questions" rows="4">¿Qué cambios pequeños notamos al estudiar en familia?
-¿En qué situaciones nos cuesta más razonar como Jesús?
-¿Qué meta realista elegimos para esta semana?</textarea>
-        </label>
-        <label>
-          Referencias (WOL / jw.org) y videos
-          <textarea id="resources" rows="3">WOL: Sigamos progresando en sentido espiritual (https://wol.jw.org/es/wol/d/r4/lp-s/2018287)
-Video: La adoración en familia (https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/)</textarea>
-        </label>
+ <section class="card">
+  <h2>2. Alimentemos la mente y el corazón con la Palabra de Dios <span class="note">— 12 minutos</span></h2>
+  <div class="scripture"><b>Lean Salmo 1:2, 3.</b><br>Analicen la comparación entre la persona que disfruta de la ley de Jehová y un árbol bien regado.</div>
+  <div class="question"><strong>Preguntas de análisis:</strong>
+   <ul><li>¿Por qué el salmista compara a la persona espiritual con un árbol plantado junto a corrientes de agua?</li>
+   <li>¿Qué diferencia hay entre leer un capítulo rápidamente y meditar en lo que leemos?</li>
+   <li>¿Qué nos ayuda a recordar y aplicar un principio bíblico durante el día?</li></ul>
+  </div>
+  <h3>Actividad: “Una idea, una aplicación”</h3>
+  <p>Cada miembro elige una frase o idea de Salmo 1:2, 3 y completa oralmente estas dos frases:</p>
+  <ul><li>“Esto me enseña que Jehová…”</li><li>“Esta semana puedo ponerlo en práctica cuando…”</li></ul>
+  <div class="scripture"><b>Lean Hebreos 5:14.</b> ¿Cómo se entrena la capacidad de distinguir lo correcto de lo incorrecto? ¿Por qué hace falta practicar lo que aprendemos?</div>
+ </section>
 
-        <div class="actions">
-          <button type="submit">Publicar en Blogger</button>
-          <button id="btn-copy" type="button" class="secondary">Copiar HTML</button>
-          <button id="btn-save" type="button" class="secondary">Guardar borrador local</button>
-        </div>
-        <p id="status" class="status" role="status"></p>
-      </form>
+ <section class="card">
+  <h2>3. Fortalezcamos nuestra amistad con Jehová mediante la oración <span class="note">— 10 minutos</span></h2>
+  <div class="scripture"><b>Lean Filipenses 4:6, 7.</b></div>
+  <div class="question"><strong>Preguntas para meditar:</strong>
+   <ul><li>Según estos versículos, ¿qué podemos hacer cuando algo nos preocupa?</li>
+   <li>¿Por qué es bueno incluir agradecimientos y alabanzas, y no hablar con Jehová solamente de nuestros problemas?</li>
+   <li>¿Qué puede ayudarnos a que nuestras oraciones sean más personales y específicas?</li></ul>
+  </div>
+  <h3>Actividad breve</h3>
+  <p>En silencio, cada uno piense en una cosa por la que quiere dar gracias a Jehová y en una situación en la que necesita su ayuda. Si todos se sienten cómodos, pueden mencionarlas para incluirlas en la oración final.</p>
+  <p class="note">No es necesario que nadie comparta algo privado. Mantengan un ambiente respetuoso y cariñoso.</p>
+ </section>
 
-      <section class="card">
-        <h2>Vista previa</h2>
-        <div id="preview" class="preview"></div>
-      </section>
-    </section>
-  </main>
+ <section class="card">
+  <h2>4. Aprendamos de ejemplos de fe <span class="note">— 10–15 minutos</span></h2>
+  <div class="video">
+   <b>Video principal: “Oh, Jehová, en ti confío”</b><br>
+   <span class="duration">Historia del rey Ezequías · Video oficial</span><br>
+   <a href="https://www.jw.org/es/biblioteca/videos/rey-ezequias-confia-en-dios/" target="_blank" rel="noopener">Ver el video en jw.org</a>
+   <p>Antes de verlo, lean 2 Reyes 18:5, 6. Después, lean 2 Reyes 19:14-19 (o seleccionen algunos versículos).</p>
+   <div class="question"><strong>Después del video, comenten:</strong>
+    <ul><li>¿Qué demuestra que Ezequías confiaba de verdad en Jehová?</li>
+    <li>¿Qué hizo cuando se enfrentó a una situación que no podía resolver por sí solo?</li>
+    <li>¿Qué situaciones actuales pueden poner a prueba nuestra confianza en Jehová?</li>
+    <li>¿Qué podemos imitar de su ejemplo?</li></ul>
+   </div>
+  </div>
+  <div class="video">
+   <b>Video complementario: “La adoración en familia: los obstáculos y los beneficios”</b><br>
+   <span class="duration">Duración: 8:04 · Video oficial</span><br>
+   <a href="https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/" target="_blank" rel="noopener">Ver el video en jw.org</a>
+   <p>Si el tiempo lo permite, véanlo ahora; si no, resérvenlo para otra adoración.</p>
+   <ul><li>¿Qué obstáculos pueden dificultar que una familia tenga buenos hábitos espirituales?</li><li>¿Qué ideas del video podríamos poner en práctica en nuestro hogar?</li></ul>
+  </div>
+ </section>
 
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js"></script>
+ <section class="card">
+  <h2>5. Hagamos que nuestros hábitos espirituales sean constantes <span class="note">— 8–12 minutos</span></h2>
+  <div class="scripture"><b>Lean Deuteronomio 6:6, 7.</b></div>
+  <div class="question"><strong>Analicen:</strong>
+   <ul><li>¿Cómo podemos hablar de Jehová de manera natural en diferentes momentos del día?</li>
+   <li>¿Qué puede ayudarnos a proteger un tiempo para la lectura bíblica, la oración y la adoración en familia?</li>
+   <li>¿Cómo podemos hacer que el estudio sea interesante para todos, sin convertirlo en una obligación pesada?</li></ul>
+  </div>
+  <p>La Biblia muestra que la espiritualidad se cultiva con regularidad. No hace falta que todas las sesiones sean iguales: se puede leer un relato, estudiar una oración bíblica, ver un video, preparar una reunión, ensayar una presentación o investigar algo de la creación.</p>
+  <p><b>Referencia práctica:</b> <a href="https://wol.jw.org/es/wol/d/r4/lp-s/2024247" target="_blank" rel="noopener">“Sugerencias para el estudio personal y la adoración en familia”, La Atalaya (estudio), enero de 2024, pág. 32.</a></p>
+  <p><b>Otra referencia:</b> <a href="https://wol.jw.org/es/wol/d/r4/lp-s/202011006" target="_blank" rel="noopener">“Para el bien de la familia”, La Atalaya, 15 de junio de 2011.</a></p>
+ </section>
+
+ <section class="card">
+  <h2>6. Nuestro pequeño plan espiritual <span class="note">— 5 minutos</span></h2>
+  <p>Elijan una meta sencilla, realista y específica para los próximos siete días. No intenten cambiar todo de una vez.</p>
+  <div class="checklist">
+   <label><input type="checkbox"> Leer un pasaje de la Biblia y comentar una enseñanza.</label>
+   <label><input type="checkbox"> Dedicar unos minutos a meditar y pensar cómo aplicar lo leído.</label>
+   <label><input type="checkbox"> Hacer oraciones más específicas y expresar agradecimiento.</label>
+   <label><input type="checkbox"> Apartar y proteger el horario de la adoración en familia.</label>
+   <label><input type="checkbox"> Ver un video bíblico y conversar sobre una lección.</label>
+  </div>
+  <p><b>Completen juntos:</b></p>
+  <div class="answer">Nuestra meta espiritual para esta semana será: __________________________________________</div>
+  <div class="answer">¿Cuándo la pondremos en práctica?: _________________________________________________</div>
+  <div class="answer">¿Cómo nos animaremos unos a otros?: ________________________________________________</div>
+  <div class="scripture"><b>Texto final: 1 Timoteo 4:7, 8.</b> ¿Qué nos enseña la comparación entre el ejercicio físico y la devoción piadosa?</div>
+  <p>Concluyan con una oración. Agradezcan a Jehová por la ayuda que da mediante su Palabra y pidan fuerzas para mantener la meta elegida.</p>
+ </section>
+
+ <section class="card">
+  <h2>Referencias para profundizar</h2>
+  <ul>
+   <li><a href="https://www.jw.org/es/biblioteca/folletos/voluntad-de-Jehov%C3%A1/testigos-jehova-adoraci%C3%B3n-familia/" target="_blank" rel="noopener">¿Qué es la adoración en familia? — Lección 10.</a></li>
+   <li><a href="https://wol.jw.org/es/wol/d/r4/lp-s/2024247" target="_blank" rel="noopener">Sugerencias para el estudio personal y la adoración en familia — La Atalaya, enero de 2024, pág. 32.</a></li>
+   <li><a href="https://wol.jw.org/es/wol/d/r4/lp-s/202011006" target="_blank" rel="noopener">Para el bien de la familia — La Atalaya, 15 de junio de 2011.</a></li>
+   <li><a href="https://www.jw.org/es/biblioteca/videos/rey-ezequias-confia-en-dios/" target="_blank" rel="noopener">Video: “Oh, Jehová, en ti confío”.</a></li>
+   <li><a href="https://www.jw.org/es/biblioteca/videos/estas-palabras/adoracion-familia/" target="_blank" rel="noopener">Video: La adoración en familia: los obstáculos y los beneficios.</a></li>
+   <li><a href="https://wol.jw.org/es/wol/d/r4/lp-s/202024246" target="_blank" rel="noopener">Guía de actividades: “Ideas para la adoración en familia”, 5-11 de agosto de 2024.</a></li>
+  </ul>
+  <p class="note">Las referencias y videos enlazan a los sitios oficiales jw.org y wol.jw.org. Lean los textos directamente en la Traducción del Nuevo Mundo y adapten el contenido a las necesidades de su familia.</p>
+ </section>
+ <footer>Adoración en familia · Fortalezcamos nuestra espiritualidad<br>Contenido de estudio preparado con referencias a publicaciones oficiales de los testigos de Jehová.</footer>
+</main>
+<script>
+function copiarContenido(){
+ const main=document.querySelector('main');
+ const hero=document.querySelector('.hero').cloneNode(true);
+ const clone=main.cloneNode(true);
+ clone.querySelector('.toolbar')?.remove();
+ clone.querySelectorAll('button').forEach(b=>b.remove());
+ const styles=`<style>
+ body{font:16px/1.65 Arial,sans-serif;color:#243447;max-width:900px;margin:20px auto;padding:0 14px}
+ h1,h2{color:#102a43}h2{border-bottom:2px solid #d5a84b;padding-bottom:7px}
+ h3{color:#1f5b82}.scripture{background:#f4f8fb;border-left:4px solid #1f5b82;padding:12px 15px;margin:12px 0}
+ .video{border:1px solid #dce5ec;border-radius:8px;padding:14px;margin:12px 0}
+ .note{color:#62758a;font-size:.9em}.answer{border:1px dashed #a9bac8;padding:10px;margin:8px 0}
+ a{color:#145b86}li{margin:5px 0}
+ </style>`;
+ const result=styles+hero.outerHTML+clone.innerHTML;
+ const ta=document.createElement('textarea');ta.value=result;document.body.appendChild(ta);ta.select();
+ try{document.execCommand('copy');alert('HTML del contenido copiado. En Blogger, crea una entrada, cambia a vista HTML y pega el contenido.');}
+ catch(e){alert('No se pudo copiar automáticamente. Selecciona y copia el contenido manualmente.');}
+ ta.remove();
+}
+</script>
 </body>
 </html>
