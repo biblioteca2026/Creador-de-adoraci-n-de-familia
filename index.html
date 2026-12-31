@@ -33,15 +33,12 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="shell">
 <div class="layout">
 <nav>
- <a href="#config">1. Tema y fecha</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#guardados">Temas guardados</a>
+ <a href="#config">1. Tema y fecha</a><a href="#adminTemas">Administrar temas</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#guardados">Temas guardados</a>
 </nav>
 <main>
 <section class="panel" id="config">
 <h2>1. Tema y fecha de la adoración</h2>
-<div class="hint">Elige un tema nuevo cada semana o escribe uno propio. La fecha genera automáticamente el identificador de la publicación: <b>AF-AAAA-MM-DD</b>.</div>
-<label for="topic">Tema</label>
-<select id="topic">
-<option>Cómo fortalecer nuestra espiritualidad</option><option>Cómo confiar más en Jehová</option><option>Cómo tomar buenas decisiones</option><option>Cómo escoger buenas amistades</option><option>Cómo mejorar la comunicación en la familia</option><option>Cómo vencer la ansiedad y las preocupaciones</option><option>Cómo usar sabiamente el teléfono y las redes sociales</option><option>Cómo fortalecer la fe de nuestros hijos</option><option>Cómo cultivar la gratitud</option><option>Cómo imitar la humildad de Jesús</option><option>Cómo perdonar y mantener la paz familiar</option><option>Cómo mantenernos leales a Jehová bajo presión</option><option>Cómo prepararnos para las reuniones</option><option>Cómo demostrar amor a los demás</option><option>Cómo tener una buena rutina espiritual</option><option value="custom">Escribir otro tema…</option>
+<div class="hint">Elige un tema nuevo cada semana o escribe uno propio. La fecha genera automáticamente el identificador de la publicación: <b>AF-AAAA-MM-DD<<select id="topic"><option value="">Cargando temas...</option><option value="custom">Escribir otro tema…</option></select>tom">Escribir otro tema…</option>
 </select>
 <div id="customWrap" class="hidden"><label for="customTopic">Tema personalizado</label><input id="customTopic" placeholder="Escribe el tema de esta semana"></div>
 <div class="row"><div><label for="date">Fecha de la adoración</label><input id="date" type="date"></div><div><label for="duration">Duración</label><select id="duration"><option>45–60 minutos</option><option>30 minutos</option><option>60 minutos</option></select></div></div>
@@ -59,6 +56,23 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <p class="muted" id="idPreview">Identificador: AF-AAAA-MM-DD</p>
 </section>
 
+
+<section class="panel" id="adminTemas">
+<h2>Administrar temas</h2>
+<p>Agrega, modifica, elimina y ordena los temas disponibles en el selector de la sección 1. La lista se guarda en este navegador.</p>
+<div class="row">
+<div><label for="newTheme">Nombre del tema</label><input id="newTheme" placeholder="Ej.: Cómo cultivar la paciencia"></div>
+<div style="align-self:end"><button type="button" id="addTheme">Agregar tema</button></div>
+</div>
+<div class="actions">
+<button type="button" class="alt" id="exportThemes">Exportar lista JSON</button>
+<button type="button" class="alt" id="importThemesBtn">Importar lista JSON</button>
+<input type="file" id="importThemesFile" accept=".json,application/json" class="hidden">
+<button type="button" class="alt" id="restoreThemes">Restaurar temas iniciales</button>
+</div>
+<p class="muted" id="themeAdminStatus" aria-live="polite">La lista se conserva en este navegador. Exporta el JSON para llevarla a otra computadora o guardar una copia.</p>
+<div id="themeAdminList"></div>
+</section>
 <section class="panel" id="investigar">
 <h2>2. Investigar en JW.ORG y WOL</h2>
 <p>Usa estas búsquedas para localizar material relacionado con el tema. Se abren en pestañas nuevas. Lee el contexto original y después registra aquí las referencias que decidas utilizar.</p>
@@ -340,6 +354,86 @@ window.chooseOfficialVideo=function(i){
 };
 
 $('recommendVideos').addEventListener('click',renderVideoRecommendations);
+
+const DEFAULT_FAMILY_THEMES=["Cómo fortalecer nuestra espiritualidad", "Cómo confiar más en Jehová", "Cómo tomar buenas decisiones", "Cómo escoger buenas amistades", "Cómo mejorar la comunicación en la familia", "Cómo vencer la ansiedad y las preocupaciones", "Cómo usar sabiamente el teléfono y las redes sociales", "Cómo fortalecer la fe de nuestros hijos", "Cómo cultivar la gratitud", "Cómo imitar la humildad de Jesús", "Cómo perdonar y mantener la paz familiar", "Cómo mantenernos leales a Jehová bajo presión", "Cómo prepararnos para las reuniones", "Cómo demostrar amor a los demás", "Cómo tener una buena rutina espiritual"];
+const THEMES_STORAGE_KEY='af_family_themes_v1';
+let familyThemes=[];
+function loadFamilyThemes(){
+ try{const saved=JSON.parse(localStorage.getItem(THEMES_STORAGE_KEY)||'null');familyThemes=Array.isArray(saved)?saved.filter(x=>typeof x==='string'&&x.trim()):[...DEFAULT_FAMILY_THEMES];}
+ catch(e){familyThemes=[...DEFAULT_FAMILY_THEMES];}
+ if(!familyThemes.length)familyThemes=[...DEFAULT_FAMILY_THEMES];
+ saveFamilyThemes(false);
+}
+function saveFamilyThemes(show=true){
+ localStorage.setItem(THEMES_STORAGE_KEY,JSON.stringify(familyThemes));
+ renderThemeSelect();renderThemeAdmin();
+ if(show)$('themeAdminStatus').textContent='Lista guardada en este navegador ('+familyThemes.length+' temas).';
+}
+function renderThemeSelect(preferred){
+ const select=$('topic');let current=preferred||selectedTopic();if(current==='Cargando temas...')current='';
+ select.innerHTML='';
+ familyThemes.forEach(t=>{const op=document.createElement('option');op.value=t;op.textContent=t;select.appendChild(op);});
+ const custom=document.createElement('option');custom.value='custom';custom.textContent='Escribir otro tema…';select.appendChild(custom);
+ if(current&&familyThemes.includes(current))select.value=current;
+ else if(current&&!familyThemes.includes(current)){select.value='custom';$('customTopic').value=current;$('customWrap').classList.remove('hidden');}
+ else select.selectedIndex=0;
+}
+function renderThemeAdmin(){
+ const box=$('themeAdminList');if(!box)return;
+ if(!familyThemes.length){box.innerHTML='<p>No hay temas. Agrega uno arriba.</p>';return;}
+ box.innerHTML=familyThemes.map((t,i)=>`<div class="hint" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="flex:1"><b>${i+1}.</b> ${esc(t)}</span><span><button type="button" class="alt" onclick="editFamilyTheme(${i})">Modificar</button><button type="button" class="alt" onclick="moveFamilyTheme(${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" class="alt" onclick="moveFamilyTheme(${i},1)" ${i===familyThemes.length-1?'disabled':''}>↓</button><button type="button" class="alt" onclick="deleteFamilyTheme(${i})">Eliminar</button></span></div>`).join('');
+}
+$('addTheme').addEventListener('click',()=>{
+ const value=$('newTheme').value.trim();if(!value)return alert('Escribe el nombre del tema.');
+ if(familyThemes.some(x=>x.toLocaleLowerCase()===value.toLocaleLowerCase()))return alert('Ese tema ya está en la lista.');
+ familyThemes.push(value);$('newTheme').value='';saveFamilyThemes();renderThemeSelect(value);
+ $('themeAdminStatus').textContent='Tema agregado y guardado: '+value;
+});
+window.editFamilyTheme=i=>{
+ const old=familyThemes[i];if(old===undefined)return;
+ const value=prompt('Modificar el tema:',old);if(value===null)return;
+ const next=value.trim();if(!next)return alert('El tema no puede quedar vacío.');
+ if(familyThemes.some((x,j)=>j!==i&&x.toLocaleLowerCase()===next.toLocaleLowerCase()))return alert('Ese tema ya existe.');
+ const wasSelected=selectedTopic()===old;familyThemes[i]=next;saveFamilyThemes();if(wasSelected)renderThemeSelect(next);
+ $('themeAdminStatus').textContent='Tema modificado.';
+};
+window.deleteFamilyTheme=i=>{
+ const old=familyThemes[i];if(old===undefined)return;
+ if(!confirm('¿Eliminar el tema «'+old+'» de la lista?'))return;
+ familyThemes.splice(i,1);saveFamilyThemes();
+ if(selectedTopic()===old)renderThemeSelect(familyThemes[0]||'');
+ $('themeAdminStatus').textContent='Tema eliminado. Los borradores guardados no se eliminan.';
+};
+window.moveFamilyTheme=(i,delta)=>{
+ const j=i+delta;if(j<0||j>=familyThemes.length)return;
+ [familyThemes[i],familyThemes[j]]=[familyThemes[j],familyThemes[i]];saveFamilyThemes();
+};
+$('exportThemes').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),themes:familyThemes},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='temas-adoracion-familia.json';a.click();URL.revokeObjectURL(url);
+ $('themeAdminStatus').textContent='Lista JSON exportada.';
+});
+$('importThemesBtn').addEventListener('click',()=>$('importThemesFile').click());
+$('importThemesFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text()),arr=Array.isArray(data)?data:data.themes;
+  if(!Array.isArray(arr)||!arr.every(x=>typeof x==='string'&&x.trim()))throw new Error('Formato incorrecto');
+  const clean=[...new Set(arr.map(x=>x.trim()).filter(Boolean))];
+  if(!clean.length)throw new Error('La lista está vacía');
+  if(!confirm('Se reemplazará la lista actual por '+clean.length+' temas. ¿Continuar?'))return;
+  familyThemes=clean;saveFamilyThemes();renderThemeSelect(clean[0]);
+  $('themeAdminStatus').textContent='Se importaron '+clean.length+' temas correctamente.';
+ }catch(err){alert('No se pudo importar el JSON. Comprueba que contenga una lista «themes» de textos.');}
+ e.target.value='';
+});
+$('restoreThemes').addEventListener('click',()=>{
+ if(!confirm('¿Restaurar los temas iniciales? Se reemplazará la lista actual.'))return;
+ familyThemes=[...DEFAULT_FAMILY_THEMES];saveFamilyThemes();renderThemeSelect(DEFAULT_FAMILY_THEMES[0]);
+ $('themeAdminStatus').textContent='Se restauró la lista inicial.';
+});
+loadFamilyThemes();
+
 $('date').value=new Date().toISOString().slice(0,10);updateLinks();renderSaved();generateBiblicalContent();renderVideoRecommendations();
 </script>
 </body></html>
