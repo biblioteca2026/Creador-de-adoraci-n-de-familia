@@ -153,8 +153,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="generar">
 <h2>5. Generar publicación HTML para Blogger</h2>
 <p>El resultado es un fragmento HTML para pegar en el editor de Blogger en modo HTML. Está diseñado con estilos propios y no reemplaza la plantilla de tu blog.</p>
-<div class="actions"><button id="generate">Generar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button><button class="gold" type="button" id="printPdf">Imprimir / Guardar en PDF</button></div>
-<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div>
+<div class="actions"><button id="generate">Generar publicación</button><button class="gold" type="button" id="savePublication">Guardar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button><button class="gold" type="button" id="printPdf">Imprimir / Guardar en PDF</button></div>
+<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div><div class="hint" id="publicationSaveStatus" aria-live="polite">Las publicaciones guardadas quedarán disponibles en este navegador.</div><div id="savedPublications"></div>
 <label for="output">Código HTML generado</label><textarea id="output" spellcheck="false" placeholder="Pulsa Generar publicación..."></textarea>
 <div class="hint"><b>Publicación en Blogger:</b> abre Blogger → Nueva entrada → cambia a Vista HTML → pega el código → revisa la vista previa → publica. La publicación directa desde GitHub requiere configurar OAuth 2.0 y la API de Blogger con autorización de tu cuenta; esta versión no solicita ni almacena tus credenciales.</div>
 </section>
@@ -328,6 +328,27 @@ $('generate').onclick=generate;
 $('printPdf').onclick=()=>{if(!$('preview').innerHTML.trim()||$('preview').textContent.includes('Aquí aparecerá la vista previa')){alert('Primero pulsa «Generar publicación».');return;}window.print();};
 $('copy').onclick=async()=>{if(!latestHTML)generate();try{await navigator.clipboard.writeText(latestHTML);alert('HTML copiado. Pégalo en Blogger en Vista HTML.')}catch(e){$('output').select();document.execCommand('copy');alert('HTML copiado.')}};
 $('download').onclick=()=>{if(!latestHTML)generate();let blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pubId().toLowerCase()+'.html');a.click();URL.revokeObjectURL(a.href)};
+
+function readSavedPublications(){try{const x=JSON.parse(localStorage.getItem('af_publications_v1')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function renderSavedPublications(){
+ const list=readSavedPublications();
+ $('savedPublications').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.topic)}</b> · ${esc(x.date)}<div class="actions"><button class="alt" type="button" onclick="openSavedPublication(${i})">Ver publicación</button><button class="alt" type="button" onclick="downloadSavedPublication(${i})">Descargar HTML</button><button class="alt" type="button" onclick="deleteSavedPublication(${i})">Eliminar</button></div></div>`).join(''):'<p class="muted">Todavía no hay publicaciones guardadas.</p>';
+}
+$('savePublication').onclick=()=>{
+ if(!latestHTML)generate();
+ if(!latestHTML)return;
+ const d=getData(),list=readSavedPublications();
+ const item={id:pubId(),topic:d.actualTopic||selectedTopic(),date:d.date||'',html:latestHTML,savedAt:new Date().toISOString()};
+ const idx=list.findIndex(x=>x.id===item.id);
+ if(idx>=0){if(!confirm('Ya existe una publicación guardada con esta fecha. ¿Quieres reemplazarla?'))return;list.splice(idx,1);}
+ list.unshift(item);
+ try{localStorage.setItem('af_publications_v1',JSON.stringify(list.slice(0,52)));renderSavedPublications();$('publicationSaveStatus').textContent='Publicación guardada en este navegador. Puedes verla o descargarla desde la lista.';alert('Publicación guardada correctamente.');}
+ catch(e){alert('No se pudo guardar. El almacenamiento del navegador puede estar lleno. Descarga el HTML como copia de seguridad.');}
+};
+window.openSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;const w=window.open('','_blank');if(w){w.document.open();w.document.write(x.html);w.document.close();}else alert('El navegador bloqueó la ventana. Permite ventanas emergentes para esta página.');};
+window.downloadSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;downloadBlob(new Blob([x.html],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));};
+window.deleteSavedPublication=i=>{const list=readSavedPublications();if(!list[i]||!confirm('¿Eliminar esta publicación guardada?'))return;list.splice(i,1);localStorage.setItem('af_publications_v1',JSON.stringify(list));renderSavedPublications();};
+renderSavedPublications();
 
 const familyStudyPlans = {
 "Cómo fortalecer nuestra espiritualidad":[
