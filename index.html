@@ -30,7 +30,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
  @page{size:A4;margin:18mm}
 }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>\n</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
 <body>
 <header>
  <div class="tag">Herramienta de preparación semanal</div>
@@ -239,6 +240,56 @@ window.exportSavedDOCX=async i=>{
  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
  downloadBlob(blob,savedFilename(x,'docx'));
 };
+
+// --- Gestión de borradores: funciones que faltaban en el archivo recibido ---
+const DRAFTS_STORAGE_KEY='af_drafts_v2';
+function getData(){
+ const data={};
+ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{data[el.id]=el.value;});
+ data.actualTopic=selectedTopic();
+ return data;
+}
+function readSavedDrafts(){
+ try{const value=JSON.parse(localStorage.getItem(DRAFTS_STORAGE_KEY)||'[]');return Array.isArray(value)?value:[];}
+ catch(e){return [];}
+}
+function savedFilename(item,ext){
+ const slug=String(item.topic||'adoracion-en-familia').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55)||'adoracion-en-familia';
+ return (item.id||'AF')+'-'+slug+'.'+ext;
+}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderSaved(){
+ const box=$('savedList');if(!box)return;
+ const drafts=readSavedDrafts();
+ if(!drafts.length){box.innerHTML='Todavía no hay borradores guardados.';return;}
+ box.innerHTML=drafts.map((x,i)=>`<div class="hint"><b>${esc(x.topic||'Sin tema')}</b> · ${esc(x.date||'Sin fecha')} <span class="tag">${esc(x.id||'Borrador')}</span><div class="actions"><button type="button" class="alt" onclick="openSavedDraft(${i})">Abrir</button><button type="button" class="alt" onclick="exportDraftJSON(${i})">JSON</button><button type="button" class="alt" onclick="exportSavedPDF(${i})">PDF</button><button type="button" class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button type="button" class="alt" onclick="exportDraftHTML(${i})">HTML Blogger</button><button type="button" class="alt" onclick="deleteSavedDraft(${i})">Eliminar</button></div></div>`).join('');
+}
+function saveDraft(){
+ const data=getData(),topic=data.actualTopic;
+ if(!topic)return alert('Selecciona o escribe un tema antes de guardar el borrador.');
+ const item={id:pubId(),topic,date:data.date||'',data,savedAt:new Date().toISOString()};
+ const drafts=readSavedDrafts(),idx=drafts.findIndex(x=>x.id===item.id);
+ if(idx>=0){if(!confirm('Ya existe un borrador para esta fecha. ¿Quieres reemplazarlo?'))return;drafts.splice(idx,1);}
+ drafts.unshift(item);
+ try{localStorage.setItem(DRAFTS_STORAGE_KEY,JSON.stringify(drafts.slice(0,100)));renderSavedPublications();renderSaved();$('publicationSaveStatus').textContent='Borrador guardado en este navegador.';alert('Borrador guardado correctamente.');}
+ catch(e){alert('No se pudo guardar el borrador. El almacenamiento del navegador puede estar lleno.');}
+}
+function applyDraft(item){
+ if(!item||!item.data)return;
+ Object.entries(item.data).forEach(([id,value])=>{const el=$(id);if(el&&value!==undefined&&value!==null)el.value=value;});
+ if(item.data.actualTopic){const found=familyThemes.includes(item.data.actualTopic);if(found){$('topic').value=item.data.actualTopic;$('customWrap').classList.add('hidden');}else{$('topic').value='custom';$('customTopic').value=item.data.actualTopic;$('customWrap').classList.remove('hidden');}}
+ updateLinks();updateVideoSelectionStatus();renderVideoRecommendations();
+ latestHTML='';$('output').value='';$('preview').innerHTML='<p class="muted">Borrador recuperado. Pulsa «Generar publicación» para ver la vista previa.</p>';
+}
+window.openSavedDraft=i=>{const x=readSavedDrafts()[i];if(!x)return;applyDraft(x);$('config').scrollIntoView({behavior:'smooth'});};
+window.deleteSavedDraft=i=>{const a=readSavedDrafts();if(!a[i]||!confirm('¿Eliminar este borrador?'))return;a.splice(i,1);localStorage.setItem(DRAFTS_STORAGE_KEY,JSON.stringify(a));renderSaved();};
+window.exportDraftJSON=i=>{const x=readSavedDrafts()[i];if(!x)return;downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));};
+window.exportDraftHTML=i=>{const x=readSavedDrafts()[i];if(!x)return;downloadBlob(new Blob([buildSavedHTML(x)],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));};
+$('saveDraft').addEventListener('click',saveDraft);
+$('loadDraft').addEventListener('click',()=>{const drafts=readSavedDrafts();if(!drafts.length){alert('Todavía no hay borradores guardados.');return;}applyDraft(drafts[0]);alert('Se recuperó el último borrador guardado.');});
+
 function makeSection(title,time,texts,body){return `<section><h2>${esc(title)} <small>— ${esc(time)}</small></h2>${texts?`<p class="af-bible"><b>Textos bíblicos:</b> ${esc(texts)}</p>`:''}${paragraphs(body)}</section>`}
 function paragraphs(s){return String(s||'').trim().split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}
 function generate(){
@@ -309,12 +360,12 @@ $('savePublication').onclick=()=>{
  const idx=list.findIndex(x=>x.id===item.id);
  if(idx>=0){if(!confirm('Ya existe una publicación guardada con esta fecha. ¿Quieres reemplazarla?'))return;list.splice(idx,1);}
  list.unshift(item);
- try{localStorage.setItem('af_publications_v1',JSON.stringify(list.slice(0,52)));renderSaved();$('publicationSaveStatus').textContent='Publicación guardada en este navegador. Puedes verla o descargarla desde la lista.';alert('Publicación guardada correctamente.');}
+ try{localStorage.setItem('af_publications_v1',JSON.stringify(list.slice(0,52)));renderSavedPublications();renderSaved();$('publicationSaveStatus').textContent='Publicación guardada en este navegador. Puedes verla o descargarla desde la lista.';alert('Publicación guardada correctamente.');}
  catch(e){alert('No se pudo guardar. El almacenamiento del navegador puede estar lleno. Descarga el HTML como copia de seguridad.');}
 };
 window.openSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;const w=window.open('','_blank');if(w){w.document.open();w.document.write(x.html);w.document.close();}else alert('El navegador bloqueó la ventana. Permite ventanas emergentes para esta página.');};
 window.downloadSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;downloadBlob(new Blob([x.html],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));};
-window.deleteSavedPublication=i=>{const list=readSavedPublications();if(!list[i]||!confirm('¿Eliminar esta publicación guardada?'))return;list.splice(i,1);localStorage.setItem('af_publications_v1',JSON.stringify(list));renderSaved();};
+window.deleteSavedPublication=i=>{const list=readSavedPublications();if(!list[i]||!confirm('¿Eliminar esta publicación guardada?'))return;list.splice(i,1);localStorage.setItem('af_publications_v1',JSON.stringify(list));renderSavedPublications();};
 window.exportPublicationJSON=i=>{const x=readSavedPublications()[i];if(!x)return;downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));};
 window.exportPublicationPDF=i=>{const x=readSavedPublications()[i];if(!x)return;const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir o guardar en PDF.');return;}w.document.open();w.document.write(x.html);w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},500);};
 window.exportPublicationDOCX=async i=>{const x=readSavedPublications()[i];if(!x)return;if(!x.data){alert('Esta publicación se guardó antes de esta actualización y no contiene datos para DOCX. Vuelve a guardarla desde la sección 5.');return;}const drafts=readSavedDrafts(),temp={id:x.id,topic:x.topic,date:x.date,data:x.data};try{localStorage.setItem('af_drafts_v2',JSON.stringify([temp,...drafts]));await window.exportSavedDOCX(0);}finally{localStorage.setItem('af_drafts_v2',JSON.stringify(drafts));renderSaved();}};
