@@ -154,7 +154,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <h2>5. Generar publicación HTML para Blogger</h2>
 <p>El resultado es un fragmento HTML para pegar en el editor de Blogger en modo HTML. Está diseñado con estilos propios y no reemplaza la plantilla de tu blog.</p>
 <div class="actions"><button id="generate">Generar publicación</button><button class="gold" type="button" id="savePublication">Guardar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button><button class="gold" type="button" id="printPdf">Imprimir / Guardar en PDF</button></div>
-<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div><div class="hint" id="publicationSaveStatus" aria-live="polite">Las publicaciones guardadas quedarán disponibles en este navegador.</div><div id="savedPublications"></div>
+<div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div><div class="hint" id="publicationSaveStatus" aria-live="polite">Las publicaciones guardadas quedarán disponibles en este navegador.</div><div id="savedPublications" class="hidden"></div>
 <label for="output">Código HTML generado</label><textarea id="output" spellcheck="false" placeholder="Pulsa Generar publicación..."></textarea>
 <div class="hint"><b>Publicación en Blogger:</b> abre Blogger → Nueva entrada → cambia a Vista HTML → pega el código → revisa la vista previa → publica. La publicación directa desde GitHub requiere configurar OAuth 2.0 y la API de Blogger con autorización de tu cuenta; esta versión no solicita ni almacena tus credenciales.</div>
 </section>
@@ -223,8 +223,10 @@ function readSavedDrafts(){try{const x=JSON.parse(localStorage.getItem('af_draft
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function savedFilename(x,ext){return ((x.id||'adoracion-familia')+'-'+(x.topic||'borrador').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-').replace(/^-|-$/g,'')).slice(0,100)+'.'+ext}
 function renderSaved(){
- let list=readSavedDrafts();
- $('savedList').innerHTML=list.length?list.map((x,i)=>`<div class="hint"><b>${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button class="gold" onclick="exportSavedBloggerHTML(${i})">HTML Blogger</button></div></div>`).join(''):'Todavía no hay borradores guardados.';
+ const drafts=readSavedDrafts(),pubs=readSavedPublications();
+ const pubHtml=pubs.map((x,i)=>`<div class="hint"><b>PUBLICACIÓN · ${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="openSavedPublication(${i})">Abrir</button><button class="alt" onclick="exportPublicationJSON(${i})">JSON</button><button class="alt" onclick="exportPublicationPDF(${i})">PDF</button><button class="alt" onclick="exportPublicationDOCX(${i})">DOCX</button><button class="gold" onclick="downloadSavedPublication(${i})">HTML Blogger</button></div></div>`).join('');
+ const draftHtml=drafts.map((x,i)=>`<div class="hint"><b>BORRADOR · ${esc(x.id)}</b> · ${esc(x.topic)}<br><div class="actions"><button class="alt" onclick="loadSaved(${i})">Abrir</button><button class="alt" onclick="exportSavedJSON(${i})">JSON</button><button class="alt" onclick="exportSavedPDF(${i})">PDF</button><button class="alt" onclick="exportSavedDOCX(${i})">DOCX</button><button class="gold" onclick="exportSavedBloggerHTML(${i})">HTML Blogger</button></div></div>`).join('');
+ $('savedList').innerHTML=(pubHtml||draftHtml)?'<h3>Publicaciones guardadas</h3>'+(pubHtml||'<p class="muted">Todavía no hay publicaciones guardadas.</p>')+'<h3>Borradores guardados</h3>'+(draftHtml||'<p class="muted">Todavía no hay borradores guardados.</p>'):'Todavía no hay publicaciones ni borradores guardados.';
 }
 window.loadSaved=i=>{let list=readSavedDrafts();if(list[i]){setData(list[i].data);window.scrollTo({top:0,behavior:'smooth'})}};
 window.exportSavedJSON=i=>{
@@ -338,16 +340,20 @@ $('savePublication').onclick=()=>{
  if(!latestHTML)generate();
  if(!latestHTML)return;
  const d=getData(),list=readSavedPublications();
- const item={id:pubId(),topic:d.actualTopic||selectedTopic(),date:d.date||'',html:latestHTML,savedAt:new Date().toISOString()};
+ const item={id:pubId(),topic:d.actualTopic||selectedTopic(),date:d.date||'',html:latestHTML,data:d,savedAt:new Date().toISOString()};
  const idx=list.findIndex(x=>x.id===item.id);
  if(idx>=0){if(!confirm('Ya existe una publicación guardada con esta fecha. ¿Quieres reemplazarla?'))return;list.splice(idx,1);}
  list.unshift(item);
- try{localStorage.setItem('af_publications_v1',JSON.stringify(list.slice(0,52)));renderSavedPublications();$('publicationSaveStatus').textContent='Publicación guardada en este navegador. Puedes verla o descargarla desde la lista.';alert('Publicación guardada correctamente.');}
+ try{localStorage.setItem('af_publications_v1',JSON.stringify(list.slice(0,52)));renderSaved();$('publicationSaveStatus').textContent='Publicación guardada en este navegador. Puedes verla o descargarla desde la lista.';alert('Publicación guardada correctamente.');}
  catch(e){alert('No se pudo guardar. El almacenamiento del navegador puede estar lleno. Descarga el HTML como copia de seguridad.');}
 };
 window.openSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;const w=window.open('','_blank');if(w){w.document.open();w.document.write(x.html);w.document.close();}else alert('El navegador bloqueó la ventana. Permite ventanas emergentes para esta página.');};
 window.downloadSavedPublication=i=>{const x=readSavedPublications()[i];if(!x)return;downloadBlob(new Blob([x.html],{type:'text/html;charset=utf-8'}),savedFilename(x,'html'));};
-window.deleteSavedPublication=i=>{const list=readSavedPublications();if(!list[i]||!confirm('¿Eliminar esta publicación guardada?'))return;list.splice(i,1);localStorage.setItem('af_publications_v1',JSON.stringify(list));renderSavedPublications();};
+window.deleteSavedPublication=i=>{const list=readSavedPublications();if(!list[i]||!confirm('¿Eliminar esta publicación guardada?'))return;list.splice(i,1);localStorage.setItem('af_publications_v1',JSON.stringify(list));renderSaved();};
+window.exportPublicationJSON=i=>{const x=readSavedPublications()[i];if(!x)return;downloadBlob(new Blob([JSON.stringify(x,null,2)],{type:'application/json;charset=utf-8'}),savedFilename(x,'json'));};
+window.exportPublicationPDF=i=>{const x=readSavedPublications()[i];if(!x)return;const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para imprimir o guardar en PDF.');return;}w.document.open();w.document.write(x.html);w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},500);};
+window.exportPublicationDOCX=async i=>{const x=readSavedPublications()[i];if(!x)return;if(!x.data){alert('Esta publicación se guardó antes de esta actualización y no contiene datos para DOCX. Vuelve a guardarla desde la sección 5.');return;}const drafts=readSavedDrafts(),temp={id:x.id,topic:x.topic,date:x.date,data:x.data};try{localStorage.setItem('af_drafts_v2',JSON.stringify([temp,...drafts]));await window.exportSavedDOCX(0);}finally{localStorage.setItem('af_drafts_v2',JSON.stringify(drafts));renderSaved();}};
+
 renderSavedPublications();
 
 const familyStudyPlans = {
