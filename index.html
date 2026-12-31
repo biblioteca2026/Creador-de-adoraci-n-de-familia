@@ -22,6 +22,13 @@ button.alt,.linkbtn.alt{background:#e6edf2;color:var(--navy)}button.gold{backgro
 .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}
 footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 @media(max-width:780px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto;gap:4px}nav a{white-space:nowrap}.row,.three,.refgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ header,nav,footer,.shell> .layout>main>section:not(#generar),#generar>h2,#generar>p,#generar>.actions,#generar>label,#output,#generar>.hint{display:none!important}
+ .layout,.shell,main,#generar{display:block!important;margin:0!important;padding:0!important;border:0!important;max-width:none!important}
+ #preview{display:block!important;border:0!important;max-height:none!important;overflow:visible!important;padding:0!important}
+ @page{size:A4;margin:18mm}
+}
 </style>
 </head>
 <body>
@@ -33,7 +40,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <div class="shell">
 <div class="layout">
 <nav>
- <a href="#config">1. Tema y fecha</a><a href="#adminTemas">Administrar temas</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#guardados">Temas guardados</a>
+ <a href="#config">1. Tema y fecha</a><a href="#investigar">2. Investigar fuentes</a><a href="#contenido">3. Preparar contenido</a><a href="#recursos">4. Videos y referencias</a><a href="#generar">5. Generar Blogger</a><a href="#adminTemas">6. Administrar temas</a><a href="#guardados">Temas guardados</a>
 </nav>
 <main>
 <section class="panel" id="config">
@@ -58,22 +65,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 </section>
 
 
-<section class="panel" id="adminTemas">
-<h2>Administrar temas</h2>
-<p>Agrega, modifica, elimina y ordena los temas disponibles en el selector de la sección 1. La lista se guarda en este navegador.</p>
-<div class="row">
-<div><label for="newTheme">Nombre del tema</label><input id="newTheme" placeholder="Ej.: Cómo cultivar la paciencia"></div>
-<div style="align-self:end"><button type="button" id="addTheme">Agregar tema</button></div>
-</div>
-<div class="actions">
-<button type="button" class="alt" id="exportThemes">Exportar lista JSON</button>
-<button type="button" class="alt" id="importThemesBtn">Importar lista JSON</button>
-<input type="file" id="importThemesFile" accept=".json,application/json" class="hidden">
-<button type="button" class="alt" id="restoreThemes">Restaurar temas iniciales</button>
-</div>
-<p class="muted" id="themeAdminStatus" aria-live="polite">La lista se conserva en este navegador. Exporta el JSON para llevarla a otra computadora o guardar una copia.</p>
-<div id="themeAdminList"></div>
-</section>
+
 <section class="panel" id="investigar">
 <h2>2. Investigar en JW.ORG y WOL</h2>
 <p>Usa estas búsquedas para localizar material relacionado con el tema. Se abren en pestañas nuevas. Lee el contexto original y después registra aquí las referencias que decidas utilizar.</p>
@@ -155,10 +147,27 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:.85rem}
 <section class="panel" id="generar">
 <h2>5. Generar publicación HTML para Blogger</h2>
 <p>El resultado es un fragmento HTML para pegar en el editor de Blogger en modo HTML. Está diseñado con estilos propios y no reemplaza la plantilla de tu blog.</p>
-<div class="actions"><button id="generate">Generar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button></div>
+<div class="actions"><button id="generate">Generar publicación</button><button class="alt" id="copy">Copiar HTML</button><button class="alt" id="download">Descargar HTML</button><button class="gold" type="button" id="printPdf">Imprimir / Guardar en PDF</button></div>
 <div id="preview" class="preview"><p class="muted">Aquí aparecerá la vista previa de la publicación.</p></div>
 <label for="output">Código HTML generado</label><textarea id="output" spellcheck="false" placeholder="Pulsa Generar publicación..."></textarea>
 <div class="hint"><b>Publicación en Blogger:</b> abre Blogger → Nueva entrada → cambia a Vista HTML → pega el código → revisa la vista previa → publica. La publicación directa desde GitHub requiere configurar OAuth 2.0 y la API de Blogger con autorización de tu cuenta; esta versión no solicita ni almacena tus credenciales.</div>
+</section>
+
+<section class="panel" id="adminTemas">
+<h2>6. Administrar temas</h2>
+<p>Agrega, modifica, elimina y ordena los temas disponibles en el selector de la sección 1. La lista se guarda en este navegador.</p>
+<div class="row">
+<div><label for="newTheme">Nombre del tema</label><input id="newTheme" placeholder="Ej.: Cómo cultivar la paciencia"></div>
+<div style="align-self:end"><button type="button" id="addTheme">Agregar tema</button></div>
+</div>
+<div class="actions">
+<button type="button" class="alt" id="exportThemes">Exportar lista JSON</button>
+<button type="button" class="alt" id="importThemesBtn">Importar lista JSON</button>
+<input type="file" id="importThemesFile" accept=".json,application/json" class="hidden">
+<button type="button" class="alt" id="restoreThemes">Restaurar temas iniciales</button>
+</div>
+<p class="muted" id="themeAdminStatus" aria-live="polite">La lista se conserva en este navegador. Exporta el JSON para llevarla a otra computadora o guardar una copia.</p>
+<div id="themeAdminList"></div>
 </section>
 
 <section class="panel" id="guardados">
@@ -242,6 +251,7 @@ ${d.researchNotes?`<section><h2>Notas de investigación</h2>${paragraphs(d.resea
  $('output').value=latestHTML;$('preview').innerHTML=latestHTML;
 }
 $('generate').onclick=generate;
+$('printPdf').onclick=()=>{if(!$('preview').innerHTML.trim()||$('preview').textContent.includes('Aquí aparecerá la vista previa')){alert('Primero pulsa «Generar publicación».');return;}window.print();};
 $('copy').onclick=async()=>{if(!latestHTML)generate();try{await navigator.clipboard.writeText(latestHTML);alert('HTML copiado. Pégalo en Blogger en Vista HTML.')}catch(e){$('output').select();document.execCommand('copy');alert('HTML copiado.')}};
 $('download').onclick=()=>{if(!latestHTML)generate();let blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(pubId().toLowerCase()+'.html');a.click();URL.revokeObjectURL(a.href)};
 
